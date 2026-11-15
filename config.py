@@ -1,0 +1,26 @@
+# Season configuration
+
+import datetime
+import os
+
+# The season being scored. Can be overridden to look at past seasons, e.g.
+#   FUNCUP_SEASON=2026 ./website.py
+SEASON = int(os.environ.get("FUNCUP_SEASON", "2027"))
+
+# How many years (including the current season) count as a pilot's
+# “lifetime”.
+HISTORY_YEARS = 5
+FIRST_YEAR = SEASON - HISTORY_YEARS + 1
+
+SEASON_START = datetime.date(SEASON, 1, 1)
+SEASON_END = datetime.date(SEASON, 12, 31)
+HISTORY_START = datetime.date(FIRST_YEAR, 1, 1)
+
+# A pilot is a newcomer if more than this share of their flights in the
+# history window are from this season.
+NEWCOMER_SHARE = 0.7
+
+# Home base, for maps
+SCHAUI = (47.90982, 7.88921)
+
+GITHUB_URL = "https://github.com/nomeata/colibri-funcup-2027"

@@ -1,0 +1,329 @@
+# The achievements (“Abzeichen”) and how flights earn them.
+#
+# Achievements come in groups. In a tiered group (e.g. flight time), a flight
+# earns only the highest tier it reaches, so the lower tiers can still be
+# earned with other flights. In other groups, a flight can earn any number of
+# achievements.
+#
+# Everything shown to pilots is in German.
+
+import datetime
+import re
+from dataclasses import dataclass, field
+
+from analyze import zigzag
+from places import places
+
+TIERS = ["Holz", "Bronze", "Silber", "Gold", "Platin"]
+
+@dataclass
+class Achievement:
+    id: str
+    group: "Group"
+    title: str
+    description: str
+    glyph: str              # see icons.py
+    tier: int | None = None  # index into TIERS, for tiered groups
+    label: str | None = None  # short text drawn into the icon
+
+@dataclass
+class Group:
+    id: str
+    name: str
+    description: str
+    color: str              # icon color of untiered achievements
+    achievements: list = field(default_factory=list)
+
+    def evaluate(self, flight):
+        raise NotImplementedError
+
+class TieredGroup(Group):
+    def __init__(self, id, name, description, color, glyph, value, thresholds, titles, describe):
+        super().__init__(id, name, description, color)
+        self.value = value
+        self.thresholds = thresholds
+        assert len(thresholds) == len(TIERS) == len(titles)
+        for i, (t, title) in enumerate(zip(thresholds, titles)):
+            self.achievements.append(Achievement(
+                f"{id}-{i+1}", self, title, describe(t), glyph, tier=i))
+
+    def evaluate(self, flight):
+        v = self.value(flight)
+        if v is None:
+            return []
+        reached = [a for a, t in zip(self.achievements, self.thresholds) if v >= t]
+        return reached[-1:]
+
+class SimpleGroup(Group):
+    def __init__(self, id, name, description, color, items):
+        super().__init__(id, name, description, color)
+        self.predicates = {}
+        for (aid, title, desc, glyph, label, pred) in items:
+            a = Achievement(f"{id}-{aid}", self, title, desc, glyph, label=label)
+            self.achievements.append(a)
+            self.predicates[a.id] = pred
+
+    def evaluate(self, flight):
+        return [a for a in self.achievements if self.predicates[a.id](flight)]
+
+
+# Derived flight properties
+
+class Flight:
+    """A flight as seen by the achievement rules: DHV metadata plus our analysis."""
+
+    def __init__(self, meta, analysis, comments):
+        self.meta = meta
+        self.a = analysis
+        self.comments = comments
+        self.id = str(meta['IDFlight'])
+        self.pid = str(meta['FKPilot'])
+        # DHV reports local time
+        self.start = datetime.datetime.fromisoformat(meta['FlightStartTime'])
+        self.date = self.start.date()
+
+    @property
+    def duration(self):
+        return int(self.meta['FlightDuration'])
+
+    def task_km(self, kind):
+        if self.meta['BestTaskTypeKey'] == kind:
+            return self.meta['BestTaskDistance'] / 1000
+        return None
+
+    @property
+    def max_alt(self):
+        return self.meta['MaxAltitude']
+
+    @property
+    def turns(self):
+        if not self.a: return (0, 0)
+        return (self.a['left_turns'], self.a['right_turns'])
+
+    @property
+    def _alts(self):
+        return [e[1] for e in self.a['extrema']] if self.a else []
+
+    @property
+    def elevation_gain(self):
+        alts = self._alts
+        return sum(max(0, b - a) for a, b in zip(alts, alts[1:]))
+
+    def thermals(self, height=300):
+        """Climbs of at least height, separated by sinking at least height."""
+        alts = self._alts
+        z = zigzag(alts, height)
+        return sum(1 for i, j in zip(z, z[1:]) if alts[j] - alts[i] >= height)
+
+    def low_saves(self, agl=100, drop=500, climb=500):
+        """
+        Number of times the pilot was below agl meters above ground, having
+        lost at least drop meters before, and climbed at least climb
+        meters afterwards. Several such moments in the same trough (as
+        seen with a hysteresis of climb) count once.
+        """
+        if not self.a or self.a['ground_offset'] is None:
+            return 0
+        ex = self.a['extrema']
+        alts = self._alts
+        z = zigzag(alts, climb)
+        troughs = set()
+        for j, (_, alt, h) in enumerate(ex):
+            if h is None or h >= agl:
+                continue
+            if max(alts[:j+1]) - alt >= drop and max(alts[j:]) - alt >= climb:
+                # which trough of the coarse zigzag is this in?
+                troughs.add(sum(1 for k in z if k <= j))
+        return len(troughs)
+
+    @property
+    def is_hike(self):
+        return any(str(c['FKAuthor']) == self.pid and hike_re.search(c['CommentText'])
+                   for c in self.comments)
+
+    @property
+    def has_photos(self):
+        return int(self.meta['HasPhotos']) > 0
+
+    def reached(self, place):
+        return bool(self.a) and self.a['place_distance'].get(place.id, 1e9) <= place.radius
+
+hike_re = re.compile(r'\bhike\b', re.IGNORECASE)
+
+
+def fmt_duration(s):
+    h, m = divmod(s // 60, 60)
+    if h == 0: return f"{m} Minuten"
+    if m == 0: return "1 Stunde" if h == 1 else f"{h} Stunden"
+    return f"{h}:{m:02} Stunden"
+
+def fmt_km(km):
+    return f"{km} km"
+
+MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
+          "August", "September", "Oktober", "November", "Dezember"]
+MONTHS_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
+WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+WEEKDAY_TITLES = ["Montagsflieger", "Dienstagsflug", "Mittwochsflug", "Donnerstagsflug",
+                  "Freitagsflug", "Samstagsflug", "Sonntagsflug"]
+
+def task_group(id, name, kind, color, glyph, thresholds, titles, what):
+    # what comes with its article
+    return TieredGroup(
+        id, name,
+        f"Gewertet wird die Strecke im DHV-XC, wenn die beste Wertung des Fluges {what} ist.",
+        color, glyph,
+        lambda f: f.task_km(kind),
+        thresholds, titles,
+        lambda t: f"{what[0].upper()}{what[1:]} von mindestens {fmt_km(t)}.",
+    )
+
+groups = [
+    TieredGroup(
+        "flugzeit", "Flugzeit",
+        "Die Flugzeit laut DHV-XC.",
+        "#1565c0",
+        "clock",
+        lambda f: f.duration,
+        [30*60, 60*60, 2*60*60, 4*60*60, 6*60*60],
+        ["Halbe Stunde", "Stundenflug", "Zwei Stunden", "Vier Stunden", "Sitzfleisch"],
+        lambda t: f"Ein Flug von mindestens {fmt_duration(t)}.",
+    ),
+    TieredGroup(
+        "hoehe", "Höhe",
+        "Die maximale Höhe (über dem Meer) laut DHV-XC.",
+        "#00838f",
+        "altitude",
+        lambda f: f.max_alt,
+        [1500, 1900, 2250, 2600, 3000],
+        ["Über dem Gipfel", "Höhenluft", "Wolkenkratzer", "Dünne Luft", "Dreitausender"],
+        lambda t: f"Mindestens {t} m hoch fliegen.",
+    ),
+    TieredGroup(
+        "hoehenmeter", "Höhenmeter",
+        "Die Summe aller Steigphasen eines Fluges (Schwankungen unter 20 m werden ignoriert).",
+        "#00606a",
+        "gain",
+        lambda f: f.elevation_gain if f.a else None,
+        [500, 1000, 2500, 5000, 10000],
+        ["Treppensteiger", "Tausender", "Höhensammler", "Höhenfresser", "Über den Everest"],
+        lambda t: f"Insgesamt mindestens {t} Höhenmeter erkurbeln.",
+    ),
+    TieredGroup(
+        "thermik", "Thermiken",
+        "Eine Thermik ist ein Steigen von mindestens 300 m. Für die nächste muss man erst wieder "
+        "300 m absteigen, wer am Stück 600 m steigt, hat also eine Thermik.",
+        "#e08600",
+        "thermal",
+        lambda f: f.thermals(300) if f.a else None,
+        [1, 2, 5, 10, 15],
+        ["Erster Bart", "Doppelpack", "Thermikjäger", "Bartsammler", "Thermikgott"],
+        lambda t: "Mindestens eine Thermik in einem Flug." if t == 1 else f"Mindestens {t} Thermiken in einem Flug.",
+    ),
+    task_group("strecke", "Freie Strecke", "FREE_FLIGHT", "#c62828", "line",
+               [10, 20, 50, 150, 300],
+               ["Ausflug", "Streckenflug", "Weit weg", "Langstrecke", "Ganz weit weg"],
+               "eine freie Strecke"),
+    task_group("flach", "Flaches Dreieck", "FREE_TRIANGLE", "#ad1457", "triangle",
+               [10, 20, 50, 75, 100],
+               ["Kleines Dreieck", "Dreieck", "Großes Dreieck", "Riesendreieck", "Hundert-Dreieck"],
+               "ein flaches Dreieck"),
+    task_group("fai", "FAI-Dreieck", "FAI_TRIANGLE", "#7b1fa2", "fai",
+               [10, 20, 50, 75, 100],
+               ["Kleines FAI", "FAI-Dreieck", "Großes FAI", "Riesen-FAI", "Hundert-FAI"],
+               "ein FAI-Dreieck"),
+
+    SimpleGroup(
+        "orte", "Orte",
+        "Man muss mit dem Track innerhalb des angegebenen Radius um den Ort fliegen (die Höhe ist egal). "
+        "Alle Orte sind auf der Karte eingezeichnet.",
+        "#6d4c41",
+        [(p.id, p.name, f"{p.description} (Radius {p.radius} m)", "place-" + p.id, None,
+          (lambda p: lambda f: f.reached(p))(p))
+         for p in places],
+    ),
+    SimpleGroup(
+        "kreise", "Kreise",
+        "Gezählt werden volle Kreise, ab 30 Kreisen in einem Flug.",
+        "#4527a0",
+        [
+            ("links", "Linksdreher", "Mindestens 30 Kreise, alle nach links.", "turn-left", None,
+             lambda f: sum(f.turns) >= 30 and f.turns[1] == 0),
+            ("rechts", "Rechtsdreher", "Mindestens 30 Kreise, alle nach rechts.", "turn-right", None,
+             lambda f: sum(f.turns) >= 30 and f.turns[0] == 0),
+            ("ausgeglichen", "Ausgeglichen",
+             "Mindestens 30 Kreise, und links und rechts unterscheiden sich um höchstens 10%.", "turn-both", None,
+             lambda f: sum(f.turns) >= 30 and abs(f.turns[0] - f.turns[1]) <= 0.1 * sum(f.turns)),
+        ],
+    ),
+    SimpleGroup(
+        "besonderes", "Besonderes",
+        "Was sonst noch auffällt.",
+        "#37474f",
+        [
+            ("lowsave", "Aus dem Keller",
+             "Ein Low Save: Nach mindestens 500 m Höhenverlust weniger als 100 m über Grund, "
+             "und danach wieder mindestens 500 m steigen.", "lowsave", None,
+             lambda f: f.low_saves() > 0),
+            ("fahrstuhl", "Fahrstuhl", "Mindestens 5 m/s Steigen (laut DHV-XC).", "elevator", None,
+             lambda f: (f.meta['MaxClimb'] or 0) >= 5),
+            ("spiraler", "Spiraler", "Mindestens 5 m/s Sinken (laut DHV-XC).", "spiral", None,
+             lambda f: (f.meta['MinClimb'] or 0) <= -5),
+            ("gleiter", "Langer Gleiter",
+             "Mindestens 30 Minuten fliegen, ohne jemals höher als der Startplatz zu kommen.", "glider", None,
+             lambda f: f.duration >= 30*60 and f.max_alt <= f.meta['TakeoffAltitude'] + 10),
+            ("hike", "Hike & Fly",
+             "Im eigenen Kommentar zum Flug steht „hike“.", "hike", None,
+             lambda f: f.is_hike),
+            ("fotos", "Fotograf", "Ein Flug mit Fotos im DHV-XC.", "camera", None,
+             lambda f: f.has_photos),
+        ],
+    ),
+    SimpleGroup(
+        "startplatz", "Startplätze",
+        "Der Startplatz laut DHV-XC.",
+        "#e65100",
+        [
+            ("schauinsland", "Schauinsland", "Start am Schauinsland.", "gondola", None,
+             lambda f: f.meta['TakeoffWaypointName'] == "Schauinsland"),
+            ("lindenberg", "Lindenberg", "Start am Lindenberg.", "chapel", None,
+             lambda f: f.meta['TakeoffWaypointName'] == "Lindenberg"),
+        ],
+    ),
+    SimpleGroup(
+        "tageszeit", "Tageszeit",
+        "Die Startzeit laut DHV-XC.",
+        "#283593",
+        [
+            ("frueh", "Frühaufsteher", "Start vor 9 Uhr.", "sunrise", None,
+             lambda f: f.start.hour < 9),
+            ("mittag", "High Noon", "Start zwischen 11 und 13 Uhr.", "sun", None,
+             lambda f: 11 <= f.start.hour < 13),
+            ("abend", "Nachteule", "Start ab 18 Uhr.", "moon", None,
+             lambda f: f.start.hour >= 18),
+        ],
+    ),
+    SimpleGroup(
+        "wochentag", "Wochentage",
+        "Der Tag des Fluges.",
+        "#00897b",
+        [(str(i+1), WEEKDAY_TITLES[i], f"Ein Flug an einem {WEEKDAYS[i]}.", "calendar", WEEKDAYS[i][:2],
+          (lambda i: lambda f: f.date.weekday() == i)(i))
+         for i in range(7)],
+    ),
+    SimpleGroup(
+        "monat", "Monate",
+        "Der Monat des Fluges.",
+        "#546e7a",
+        [(str(i+1), MONTHS[i], f"Ein Flug im {MONTHS[i]}.", "calendar", MONTHS_SHORT[i],
+          (lambda i: lambda f: f.date.month == i + 1)(i))
+         for i in range(12)],
+    ),
+]
+
+all_achievements = [a for g in groups for a in g.achievements]
+by_id = {a.id: a for a in all_achievements}
+
+def evaluate(flight):
+    """The achievements earned by this flight."""
+    return [a for g in groups for a in g.evaluate(flight)]

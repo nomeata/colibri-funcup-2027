@@ -2,11 +2,10 @@
 
 set -e
 
-
 ./prepare.sh
 ./fetch-flights.sh
 ./fetch-igc.sh
-./update-flightstats.py
+./analyze.py
 
-./sektoren-map.py
+./map.py
 ./website.py

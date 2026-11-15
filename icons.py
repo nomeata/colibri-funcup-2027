@@ -1,0 +1,106 @@
+# SVG icons for the achievements.
+#
+# Every page includes the sprite once (sprite()), and icons are then
+# referenced with <use>. Tiered achievements are medals in the tier's metal,
+# the others are badges in the group's color. Glyphs are drawn on a 32×32
+# grid with strokes in currentColor.
+
+from markupsafe import Markup, escape
+
+import achievements
+
+# Metal of the tiers: dark, base, highlight
+TIER_COLORS = [
+    ("#6e4523", "#b07a45", "#e2b98a"),  # Holz
+    ("#86491a", "#cd7f32", "#f6c08c"),  # Bronze
+    ("#6f7880", "#b9c0c7", "#f7f9fa"),  # Silber
+    ("#8f6a00", "#e2b31c", "#fff3b0"),  # Gold
+    ("#4f6496", "#b4c6ee", "#ffffff"),  # Platin
+]
+# Ribbon of untiered achievements
+PLAIN_COLORS = ("#1b6e2f", "#2f9e48", "#8fdc9c")
+GLYPHS = {
+    "clock": '<circle cx="16" cy="16" r="8.5"/><path d="M16 10.5V16l3.5 2.5"/>',
+    "altitude": '<path d="M5.5 24 12.5 13l4.5 6 2.5-3 5 8z"/><path d="M23 12V5m-2.75 2.75L23 5l2.75 2.75"/>',
+    "gain": '<path d="m9 16.5 7-7 7 7M9 23.5l7-7 7 7"/>',
+    "thermal": '<path d="M10 18.5a3.5 3.5 0 0 1 .3-7 5 5 0 0 1 9.4-1.2 4 4 0 0 1 2.3 8.2z"/>'
+               '<path d="M16 27v-5.5m-2.5 2.5 2.5-2.5 2.5 2.5"/>',
+    "line": '<circle cx="8.5" cy="23.5" r="1.6"/><path d="M10 22 24 8m-6.5 0H24v6.5"/>',
+    "triangle": '<path d="M5.5 22.5h21l-7-10z"/><circle cx="5.5" cy="22.5" r="1"/><circle cx="26.5" cy="22.5" r="1"/><circle cx="19.5" cy="12.5" r="1"/>',
+    "fai": '<path d="M16 6.5 25.5 23h-19z" fill="currentColor" fill-opacity=".3"/>',
+    "turn-left": '<path d="M23 16a7 7 0 1 0-7 7"/><path d="m13 20 3 3-3 3"/>',
+    "turn-right": '<g transform="matrix(-1 0 0 1 32 0)"><path d="M23 16a7 7 0 1 0-7 7"/><path d="m13 20 3 3-3 3"/></g>',
+    "turn-both": '<path d="M16 16c-3-4.5-9.5-5.5-9.5 0s6.5 4.5 9.5 0 9.5-5.5 9.5 0-6.5 4.5-9.5 0z"/>',
+    "lowsave": '<path d="M5 26.5h22" stroke-dasharray="2 2.5"/><path d="M7 6.5c1.5 11 4.5 15.5 8.5 15.5s7-4 8.5-13"/><path d="m21 10.5 3-3 2.5 3.3"/>',
+    "elevator": '<rect x="9" y="5.5" width="14" height="21" rx="2"/><path d="M16 21.5v-11m-3.5 3.5 3.5-3.5 3.5 3.5"/>',
+    "spiral": '<path d="M16 5.5c5.5 0 8.5 3 8 6.5-.5 3.8-6 5-10 3.3-3-1.3-2.7-5 .8-5.3 2.8-.2 3.6 2.2 1.7 3.3"/><path d="M16 19v7.5m-3-3 3 3 3-3"/>',
+    "hike": '<path d="M10.5 5.5h6.5V14l6.5 3c2 .9 3 2.2 3 4.3V24H7v-3.5c1.7-1.3 3.5-3.3 3.5-6.5z"/><path d="M12.5 10h4.5m-4.5 3.5h4.5M7 20.5h19.5"/>',
+    "camera": '<rect x="5.5" y="11" width="21" height="13.5" rx="2.5"/><circle cx="16" cy="17.5" r="4"/><path d="M12 11l1.5-3h5l1.5 3"/>',
+    "gondola": '<path d="m4 7 24 4M16 9v4"/><rect x="10" y="13" width="12" height="11.5" rx="2"/><path d="M10 18h12"/>',
+    "chapel": '<path d="M8.5 25.5v-10L16 9l7.5 6.5v10zM16 9V3.5m-2.5 2.5h5"/><path d="M14.5 25.5v-5a1.5 1.5 0 0 1 3 0v5"/>',
+    "sunrise": '<path d="M5 22.5h22M10 22.5a6 6 0 0 1 12 0M16 9v3m-8.5 1.5 2 2m15-2-2 2M5.5 19H7m18 0h1.5"/>',
+    "sun": '<circle cx="16" cy="16" r="5"/><path d="M16 5v3m0 16v3M5 16h3m16 0h3M8.2 8.2l2.1 2.1m11.4 11.4 2.1 2.1M8.2 23.8l2.1-2.1M21.7 10.3l2.1-2.1"/>',
+    "moon": '<path d="M19 6.5a9.5 9.5 0 1 0 6.5 15A8 8 0 0 1 19 6.5z" fill="currentColor" fill-opacity=".3"/><path d="m23.5 6.5.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="currentColor"/>',
+    "glider": '<path d="M4 11c5-3.5 19-3.5 24 0" stroke-width="3"/><path d="M6 11.5 16 21l10-9.5M16 21v3"/><path d="M5 27.5h22" stroke-dasharray="2 2.5"/>',
+    "calendar": '<rect x="5.5" y="8" width="21" height="18.5" rx="2.5"/><path d="M11 5.5V10m10-4.5V10"/>',
+    # places
+    "place-kybfelsen": '<path d="M5 25 9.5 14l4-2.5 3.5 4 3.5-1.5L27 25z"/><path d="M13.5 11.5v-5m-2 2h4"/>',
+    "place-wonnhalde": '<path d="M4.5 25.5h23"/><path d="m11 7-5.5 10.5h11zm0 10.5v8M21 11l-5 9.5h10zm0 9.5v5"/>',
+    "place-rosskopf": '<path d="m16 14-1.2 12h2.4z"/><circle cx="16" cy="12.5" r="1.4"/><path d="M16 11V4m1.3 9.3 6 3.5m-8.6-3.5-6 3.5"/>',
+    "place-muenster": '<path d="M16 3.5 19 13v13h-6V13zM13 19H8.5v7H13m6-7h4.5v7H19"/><path d="M16 14.5v3"/>',
+    "place-feldberg": '<path d="M4 25.5c4-7 8-10 12-10s8 3 12 10"/><path d="M14.5 15.7V7.5h3v8.2M14 7.5h4"/>',
+    "place-kandel": '<path d="M4.5 25.5 16 12l11.5 13.5"/><path d="M16 12V4.5m-2.5 2.5h5"/>',
+}
+
+def _glyph(a):
+    # the glyphs are drawn for the full 32×32 box, shrink them into the disc
+    out = ('<g transform="translate(16 13) scale(.68) translate(-16 -16)" fill="none" stroke="#fff" '
+           'color="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">')
+    out += GLYPHS[a.glyph]
+    if a.label:
+        size = 10 if len(a.label) <= 2 else 8.5
+        out += (f'<text x="16" y="23" font-family="sans-serif" font-weight="bold" font-size="{size}" '
+                f'text-anchor="middle" fill="#fff" stroke="none">{escape(a.label)}</text>')
+    out += '</g>'
+    return out
+
+def _symbol(a):
+    metal = f"url(#metal{a.tier})" if a.tier is not None else "url(#metalplain)"
+    out = f'<symbol id="i-{a.id}" viewBox="0 0 32 32">'
+    # ribbon tails, then the disc with a metal rim
+    out += (f'<path d="M8.5 18.5 15 22l-3 9.5-2.3-2.8L6 30.5z" fill="{metal}"/>'
+            f'<path d="M23.5 18.5 17 22l3 9.5 2.3-2.8 3.7 1.8z" fill="{metal}"/>'
+            f'<circle cx="16" cy="13" r="12.5" fill="{metal}"/>'
+            f'<circle cx="16" cy="13" r="10.3" fill="{a.group.color}"/>'
+            '<path d="M5.7 13a10.3 10.3 0 0 1 20.6 0z" fill="#fff" fill-opacity=".13"/>')
+    out += _glyph(a)
+    out += '</symbol>'
+    return out
+
+def _gradient(id, dark, base, light):
+    return (f'<linearGradient id="{id}" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="{light}"/><stop offset=".45" stop-color="{base}"/>'
+            f'<stop offset="1" stop-color="{dark}"/></linearGradient>')
+
+def sprite():
+    # not display:none, as that breaks the gradients
+    out = '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>'
+    for i, colors in enumerate(TIER_COLORS):
+        out += _gradient(f"metal{i}", *colors)
+    out += _gradient("metalplain", *PLAIN_COLORS)
+    out += '</defs>'
+    for a in achievements.all_achievements:
+        out += _symbol(a)
+    out += '</svg>'
+    return Markup(out)
+
+def tooltip(a):
+    t = a.title
+    if a.tier is not None:
+        t = f"{a.title} ({a.group.name}, {achievements.TIERS[a.tier]})"
+    return f"{t}: {a.description}"
+
+def icon(a, cls="", title=None):
+    if title is None:
+        title = tooltip(a)
+    return Markup(f'<svg class="ach {cls}"><title>{escape(title)}</title><use href="#i-{a.id}"/></svg>')

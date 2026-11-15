@@ -18,19 +18,25 @@ concurrency:
 
 jobs:
   Build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
-    - run: sudo apt install libgeos-dev
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
     - run: pip install -r requirements.txt
-    # looks like older Shapely does not build, newer as used by nix
-    # not compatible with pyopenair's metadata, but seems to work
-    - run: pip install --no-deps pyopenair==1.1.0
+
+    - name: Fetch elevation data cache
+      uses: actions/cache@v4
+      with:
+        key: dem-${{hashFiles('fetch-dem.sh')}}
+        path: _dem
     - run: ./prepare.sh
       env:
         DHV_USERNAME: ${{ secrets.DHV_USERNAME }}
         DHV_PASSWORD: ${{ secrets.DHV_PASSWORD }}
     - run: ./fetch-flights.sh
+
     - name: Fetch igc cache
       uses: actions/cache@v4
       with:
@@ -44,21 +50,23 @@ jobs:
       with:
         key:  flights-1-${{hashFiles('_tmp/flights.json')}}
         path: _flights
-    - name: Fetch stats cache
+
+    # analyze.py itself notices stale results, so any older cache is a good start
+    - name: Fetch analysis cache
       uses: actions/cache@v4
       with:
-        key:  stats-${{hashFiles('*.py')}}-${{hashFiles('_tmp/flights.json')}}
-        restore-keys:  stats-${{hashFiles('*.py')}}-
+        key:  analysis-${{hashFiles('analyze.py', 'igc.py', 'kreise.py', 'terrain.py', 'places.py')}}-${{hashFiles('_tmp/flights.json')}}
+        restore-keys:  analysis-
         path: _stats
-    - run: ./update-flightstats.py
-    - name: Upload stats cache
+    - run: ./analyze.py
+    - name: Upload analysis cache
       uses: actions/cache/save@v4
       if: always()
       with:
-        key:  stats-${{hashFiles('*.py')}}-${{hashFiles('_tmp/flights.json')}}
+        key:  analysis-${{hashFiles('analyze.py', 'igc.py', 'kreise.py', 'terrain.py', 'places.py')}}-${{hashFiles('_tmp/flights.json')}}
         path: _stats
 
-    - run: ./sektoren-map.py
+    - run: ./map.py
     - run: ./website.py
 
     - name: Setup Pages

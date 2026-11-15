@@ -1,79 +1,153 @@
 {% extends "base.html" %}
-{% block title %}Colibri Funcup 2026 – {{name}}{% endblock %}
-{% block h1 %}Colibri Funcup 2026 – {{name}}{% endblock %}
+{% block title %}Colibri Funcup {{ season }} – {{ p.name }}{% endblock %}
+{% block h1 %}Colibri Funcup {{ season }} – {{ p.name }}{% endblock %}
+
+{% macro first_flight(u) %}
+<a href="https://de.dhv-xc.de/flight/{{ u.flight.id }}">{{ u.flight.date|date(true) }}</a>
+{%- if u.more %}<br/><span class="desc">und {{ u.more }} {{ "weiterer Flug" if u.more == 1 else "weitere Flüge" }}</span>{% endif %}
+{% endmacro %}
+
+{% macro achievement_cell(a) %}
+<td class="wrap"><strong>{{ a.title }}</strong>
+{%- if a.tier is not none %} <span class="desc">({{ a.group.name }}, {{ tiers[a.tier] }})</span>{% endif %}<br/>
+<span class="desc">{{ a.description }}</span></td>
+{% endmacro %}
+
 {% block content %}
 
 <section>
-<h2>Statistiken</h2>
-
-<table>
-<tbody>
-  <tr><td>Flüge am Schauinsland</td><td class="text-right">{{ stats.schauiflights }}</td></tr>
-  <tr><td>Flüge am Lindenberg</td><td class="text-right">{{ stats.lindenflights }}</td></tr>
-  <tr><td>Flugzeit</td><td class="text-right">{{ stats.prettyflighttime }}</td></tr>
-  <tr><td>Hike and fly</td><td class="text-right">{{ stats.hikes }}</td></tr>
-  <tr><td>Fotos</td><td class="text-right">{{ stats.fotos }}</td></tr>
-  <tr><td>Überflogene Sektoren</td><td class="text-right">{{ stats.sektoren }}</td></tr>
-  <tr><td>Drehüberschuss {{ stats.drehrichtung}}</td><td class="text-right">{{ stats.drehueberschuss }}</td></tr>
-</tbody>
-<table>
+<p>
+{% if p.newcomer %}
+{{ p.name }} startet dieses Jahr bei den <strong>Neulingen</strong> ({{ p.stats.flights }} von {{ p.stats.history_flights }} Flügen der letzten {{ config.HISTORY_YEARS }} Jahre in dieser Saison)
+{% else %}
+{{ p.name }} startet dieses Jahr bei den <strong>alten Hasen</strong> ({{ p.stats.flights }} von {{ p.stats.history_flights }} Flügen der letzten {{ config.HISTORY_YEARS }} Jahre in dieser Saison)
+{% endif %}
+und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
+</p>
 </section>
 
 <section>
-<h2>Karte <a href="map{{pid}}.html">↪</a></h2>
+<h2>Abzeichen</h2>
+
+<div class="tabs-css">
+<input type="radio" id="tab-season" name="ach" checked/><label for="tab-season">Diese Saison ({{ p.this_season|length }})</label>
+<div class="panel">
+{% if p.this_season %}
+<table class="striped">
+<tbody>
+{% for a, u in p.this_season %}
+<tr><td>{{ icon(a, "big") }}</td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% else %}
+<p class="text-center">Noch keine neuen Abzeichen in dieser Saison.</p>
+{% endif %}
+</div>
+
+<input type="radio" id="tab-earlier" name="ach"/><label for="tab-earlier">Früher ({{ p.earlier|length }})</label>
+<div class="panel">
+{% if p.earlier %}
+<p class="text-center desc">Diese Abzeichen gab es schon in früheren Saisons, sie zählen dieses Jahr nicht.</p>
+<table class="striped">
+<tbody>
+{% for a, u in p.earlier %}
+<tr><td>{{ icon(a, "big") }}</td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% else %}
+<p class="text-center">Keine Abzeichen aus früheren Saisons.</p>
+{% endif %}
+</div>
+
+<input type="radio" id="tab-open" name="ach"/><label for="tab-open">Noch offen ({{ p.open|length }})</label>
+<div class="panel">
+<table class="striped">
+<tbody>
+{% for a in p.open %}
+<tr><td>{{ icon(a, "big locked") }}</td>{{ achievement_cell(a) }}
+<td class="text-right desc">
+{%- set c = catalog[a.id] -%}
+{%- if c.before + c.new == 0 %}noch niemand{% else %}{{ c.before + c.new }} Pilot{{ "en" if c.before + c.new > 1 }}{% endif -%}
+</td></tr>
+{% endfor %}
+</tbody></table>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Statistiken der Saison</h2>
+
+<table>
+<tbody>
+  <tr><td>Flüge am Schauinsland</td><td class="text-right">{{ p.stats.schaui }}</td></tr>
+  <tr><td>Flüge am Lindenberg</td><td class="text-right">{{ p.stats.linden }}</td></tr>
+  <tr><td>Flugzeit</td><td class="text-right">{{ p.stats.duration|duration }}</td></tr>
+  <tr><td>Höhenmeter</td><td class="text-right">{{ p.stats.gain }} m</td></tr>
+  <tr><td>Thermiken</td><td class="text-right">{{ p.stats.thermals }}</td></tr>
+  <tr><td>Maximale Höhe</td><td class="text-right">{{ p.stats.max_alt }} m</td></tr>
+  <tr><td>Weiteste Strecke</td><td class="text-right">{{ p.stats.max_km }} km</td></tr>
+  <tr><td>Kreise links / rechts</td><td class="text-right">{{ p.stats.left_turns }} / {{ p.stats.right_turns }}</td></tr>
+  <tr><td>Low Saves</td><td class="text-right">{{ p.stats.low_saves }}</td></tr>
+  <tr><td>Hike and fly</td><td class="text-right">{{ p.stats.hikes }}</td></tr>
+  <tr><td>Flüge mit Fotos</td><td class="text-right">{{ p.stats.photos }}</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>Karte <a href="map{{ p.pid }}.html">↪</a></h2>
 
 <figure>
-<iframe src="map{{ pid }}.html" style="width:100%; aspect-ratio: 16/9;"/></iframe>
-<figcaption>Alle Flüge von {{name}}</figcaption>
+<iframe src="map{{ p.pid }}.html" style="width:100%; aspect-ratio: 16/9;"></iframe>
+<figcaption>Alle Flüge von {{ p.name }} in dieser Saison</figcaption>
 </figure>
 </section>
 
 <section>
 <h2>Flüge</h2>
+<div style="overflow-x:auto">
 <table class="striped">
 <thead>
 <tr>
 <th class="text-right">№</th>
 <th class="text-right">📆</th>
+<th class="text-right">Start</th>
 <th class="text-right">⏱</th>
 <th class="text-right">☁️</th>
-<th class="text-right">▶️</th>
-<th class="text-right">⏩</th>
-<th class="text-right">🔼</th>
-<th class="text-right">🔽</th>
+<th class="text-right">Höhenmeter</th>
+<th class="text-right">Thermiken</th>
 <th class="text-right">⟲</th>
 <th class="text-right">⟳</th>
-{# <th class="text-right">◎</th> #}
-<th class="text-right">⌔</th>
-<th class="text-right"></th>
-<th class="text-right"></th>
-<th class="text-right"><img src="static/dhv-xc.png" /></th>
-<th class="text-right">Score</th>
-<th class="text-right"></th>
+<th></th>
+<th class="text-right"><img src="static/dhv-xc.png" alt="DHV-XC"/></th>
+<th>Abzeichen</th>
 </tr>
 </thead>
 <tbody>
-{% for f in flights %}
+{% for f in p.rows %}
 <tr>
 <td class="text-right">{{ f.n }}</td>
-<td class="text-right">{{ f.datum }}</td>
-<td class="text-right">{{ f.stats.prettyflighttime }}</td>
-<td class="text-right">{{ f.stats.maxalt }} m</td>
-<td class="text-right">{{ f.stats.avgspeed }} km/h</td>
-<td class="text-right">{{ f.stats.maxspeed }} km/h</td>
-<td class="text-right">{{ f.stats.maxclimb }} m/s</td>
-<td class="text-right">{{ f.stats.minclimb }} m/s</td>
-<td class="text-right">{{ f.stats.left_turns }}</td>
-<td class="text-right">{{ f.stats.right_turns }}</td>
-<td class="text-right">{{ f.neue_sektoren_anzahl }}</td>
-<td class="text-center">{% if f.hike %}🥾{% endif %}</td>
-<td class="text-center">{% if f.fotos %}📷{% endif %}</td>
-<td class="text-right"><a href="{{f.url}}">{{ f.stats.xcscore }} pt.</a></td>
-<td class="text-right">{{ f.stats.score }}%</td>
-<td class="text-left">{% if f.is_best %}⭐{% endif %}</td>
+<td class="text-right">{{ f.date|date }}</td>
+<td class="text-right">{{ f.start }}{% if f.takeoff == "Lindenberg" %} <span class="desc">(Linden&shy;berg)</span>{% endif %}</td>
+<td class="text-right">{{ f.duration|duration }}</td>
+<td class="text-right">{{ f.max_alt }} m</td>
+<td class="text-right">{{ f.gain }} m</td>
+<td class="text-right">{{ f.thermals }}</td>
+<td class="text-right">{{ f.left_turns }}</td>
+<td class="text-right">{{ f.right_turns }}</td>
+<td class="text-center">{% if f.hike %}🥾{% endif %}{% if f.photos %}📷{% endif %}</td>
+<td class="text-right"><a href="{{ f.url }}">{{ f.km }} km, {{ f.points }} pt.</a></td>
+<td class="strip">
+{%- for a, new in f.achievements -%}
+{{ icon(a, "small" if new else "small old", (a.title ~ (" (" ~ tiers[a.tier] ~ ")" if a.tier is not none else "")) ~ (" – neu!" if new else " – schon gehabt")) }}
+{%- endfor -%}
+</td>
 </tr>
 {% endfor %}
 </tbody></table>
+</div>
+<p class="desc">Abzeichen, die mit dem Flug neu erflogen wurden, sind farbig, solche, die es schon vorher gab, blass.</p>
 </section>
 
 {% endblock %}

@@ -3,15 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://unpkg.com/chota@latest">
-<title>{% block title %}{% endblock %}</title>
+<link rel="stylesheet" href="https://unpkg.com/chota@0.9.2">
+<title>{% block title %}Colibri Funcup {{ season }}{% endblock %}</title>
 <style>
 td, th { white-space: nowrap; }
 td { vertical-align: top;}
+
+/* Achievement icons */
+svg.ach { width: 1.4em; height: 1.4em; vertical-align: middle; }
+svg.ach.small { width: 1.15em; height: 1.15em; margin-right: -0.2em; }
+svg.ach.big { width: 3em; height: 3em; }
+svg.ach.old { opacity: 0.35; }
+svg.ach.locked { filter: grayscale(1); opacity: 0.35; }
+
+/* Tabs, without JavaScript: radio buttons, and the panel after a checked one is shown */
+.tabs-css > input { display: none; }
+.tabs-css > .panel { display: none; order: 99; width: 100%; }
+.tabs-css { display: flex; flex-wrap: wrap; justify-content: center; }
+.tabs-css > input:checked + label + .panel { display: block; }
+.tabs-css > label {
+  margin: 0 0 1.5rem; padding: .75rem 2rem; box-sizing: border-box;
+  border: solid 1px #DDD; background-color: #FFF;
+  line-height: 140%; text-align: center; cursor: pointer;
+  transition: border-color .15s ease-out, color .25s ease-out, background-color .15s ease-out;
+}
+.tabs-css > label:first-of-type { border-radius: 6px 0 0 6px; }
+.tabs-css > label:last-of-type { border-radius: 0 6px 6px 0; }
+.tabs-css > label:not(:first-of-type) { border-left: none; }
+.tabs-css > input:hover + label { border-color: #213140; }
+.tabs-css > input:checked + label { background-color: #4B9DEA; color: #FFF; border-color: #4B9DEA; }
+@media (max-width: 600px) { .tabs-css > label { padding: .5rem .8rem; } }
+
+.strip { white-space: normal; line-height: 1.6; }
+.desc { color: #666; white-space: normal; }
+td.wrap { white-space: normal; }
 {% block style %}{% endblock %}
 </style>
 </head>
 <body>
+{{ sprite }}
 <main class="container">
 <nav class="nav">
   <div class="nav-center">
@@ -21,17 +51,19 @@ td { vertical-align: top;}
   </div>
 </nav>
 
-<h1>{% block h1 %}{% endblock %}</h1>
+<h1>{% block h1 %}Colibri Funcup {{ season }}{% endblock %}</h1>
 
 {% block content %}{% endblock %}
 
 <hr/>
 
-
 <footer class="container">
 <p class="text-center is-small">
-Letztes Update am {{ now }}. Letzter berücksichtiger Flug von {{ count_flight }} Flügen am {{ latest_flight }}.
+<a href="index.html">Rangliste</a> · <a href="abzeichen.html">Alle Abzeichen</a><br/>
+Letztes Update am {{ now }}.
+{% if latest_flight %}Berücksichtigt sind {{ count_flight }} Flüge dieser Saison, der letzte am {{ latest_flight }}.{% endif %}
 </p>
 </footer>
 </main>
+</body>
 </html>

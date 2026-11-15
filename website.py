@@ -1,342 +1,262 @@
 #!/usr/bin/env python3
 
-# Generates the website
+# Generates the website from the flight list (_tmp/flights.json) and the
+# per-flight analysis (_stats/).
 
-import json
-import os
-import jinja2
-import math
-import shutil
 import datetime
-import re
-import numpy as np
-import pandas as pd
-import folium
-import csv
-
-import constants
-
-now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-hike_and_fly_re = re.compile(r'\bhike\b', re.IGNORECASE)
+import json
+import math
+import os
+import shutil
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+import achievements
+import config
+import icons
+import places
+from achievements import Flight
+
+now = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
+
 env = Environment(
     loader=FileSystemLoader("templates"),
-    autoescape=select_autoescape()
+    autoescape=select_autoescape(),
+    trim_blocks=True,
+    lstrip_blocks=True,
 )
-
-def full_name(f):
-    return f['FirstName'] + ' ' + f['LastName']
 
 def pretty_duration(s):
     s = int(s)
     if s < 60:
         return f"{s}s"
     elif s < 60*60:
-        return f"{math.floor(s/60)} min"
+        return f"{s // 60} min"
     else:
-        return f"{math.floor(s/(60*60))} h {math.floor((s % (60*60))/60)} min"
+        return f"{s // 3600} h {(s % 3600) // 60:02} min"
 
-def pretty_landepunktabstand(d):
-    if d < 200:
-        return f"{d} m"
-    else:
-        return ""
+def pretty_date(d, with_year=False):
+    return d.strftime("%d.%m.%Y" if with_year else "%d.%m.")
 
-# prepare output directory
+env.filters['duration'] = pretty_duration
+env.filters['date'] = pretty_date
+env.globals['icon'] = icons.icon
+env.globals['tiers'] = achievements.TIERS
+env.globals['config'] = config
 
-try:
-    os.mkdir('_out')
-except FileExistsError:
-    pass
-shutil.copytree('templates/static', '_out/static', dirs_exist_ok=True)
 
-flight_data = json.load(open('_tmp/flights.json'))
+# Load flights
 
-flights = {}
-# Group flights by pilot, read stats
-for flight in flight_data:
-    id = flight['IDFlight']
-    pid = str(flight['FKPilot'])
+def load_flights():
+    flights = []
+    missing = 0
+    for meta in json.load(open('_tmp/flights.json')):
+        id = meta['IDFlight']
+        try:
+            with open(f'_stats/{id}.json') as f:
+                analysis = json.load(f)['analysis']
+        except FileNotFoundError:
+            missing += 1
+            continue
+        comments = []
+        if int(meta['CountComments']) > 0 and os.path.exists(f'_flights/{id}.comments.json'):
+            comments = json.load(open(f'_flights/{id}.comments.json'))['data']
+        flight = Flight(meta, analysis, comments)
+        if config.HISTORY_START <= flight.date <= config.SEASON_END:
+            flights.append(flight)
+    if missing:
+        print(f"Warning: no analysis for {missing} flights, ignoring them")
+    flights.sort(key=lambda f: f.start)
+    return flights
 
-    # add stats
-    #print(f"Reading stats for {id}")
-    flight['stats'] = json.load(open(f'_stats/{id}.stats.json'))
+def in_season(flight):
+    return flight.date >= config.SEASON_START
 
-    if pid not in flights:
-        flights[pid] = []
-    flights[pid].append(flight)
-
-# Sort by date
-for pid, pflights in flights.items():
-    pflights.sort(key = lambda f: f['FlightStartTime'])
-
-# Latest flight
-if flight_data:
-    latest_flight = max([f['FlightStartTime'] for f in flight_data])
-else:
-    latest_flight = "(noch keinen gesehen)"
-
-# derived and cleand-up stats
-for flight in flight_data:
-    flight['stats']['drehueberschuss'] = abs(flight['stats']['left_turns'] - flight['stats']['right_turns'])
-    flight['stats']['duration'] = flight['FlightDuration']
-    flight['stats']['maxalt'] = flight['MaxAltitude']
-    time_str = flight['FlightStartTime'].split(' ')[1]
-    time_obj = datetime.datetime.strptime(time_str, "%H:%M:%S").time()
-    flight['stats']['starttime_seconds'] = time_obj.hour * 3600 + time_obj.minute * 60 + time_obj.second
-    flight['stats']['sektoren_count'] = len(flight['stats']['sektoren'])
-    # flight['stats']['prettystarttime'] = f"{flight['stats']['starttime_seconds'] // 3600:02}:{(flight['stats']['starttime_seconds'] % 3600) // 60:02}"
-    flight['stats']['prettyflighttime'] = pretty_duration(flight['stats']['duration'])
-    flight['stats']['xcscore'] = round(flight['BestTaskPoints'])
-    flight['stats']['maxspeed'] = round(flight['MaxSpeed']*3.6)  # m/s to km/h
-    flight['stats']['avgspeed'] = round(flight['BestTaskSpeed']*3.6)  # m/s to km/h
-    flight['stats']['maxclimb'] = round(flight['MaxClimb'], 1)
-    flight['stats']['minclimb'] = round(flight['MinClimb'], 1)
-
-stat_keys = [
-    #'starttime_seconds', 
-    'duration', 'drehueberschuss', 'sektoren_count', 'maxalt', 'xcscore', 'maxspeed', 'avgspeed', 'maxclimb', 'minclimb']
-# calculate median flight stats
-# (by storing each category in a sorted list, also used for later distribution analysis)
-sorted_stats = {}
-for k in stat_keys:
-    sorted_stats[k] = sorted([ f['stats'][k] for f in flight_data ])
-
-median_stats = { k: vs[len(vs) // 2] for k, vs in sorted_stats.items() }
-# median_stats['prettystarttime'] = f"{median_stats['starttime_seconds'] // 3600:02}:{(median_stats['starttime_seconds'] % 3600) // 60:02}"
-median_stats['prettyflighttime'] = pretty_duration(median_stats['duration'])
-
-# compute first and last rank of element in sorted list
-def ranks(x, vs):
-    first = vs.index(x) + 1
-    last = len(vs) - vs[::-1].index(x)
-    return (first, last)
-
-# Now rank each flight
-for flight in flight_data:
-    scores = []
-    for k in stat_keys:
-        vs = sorted_stats[k]
-        v = flight['stats'][k]
-        (r1, r2) = ranks(v, vs)
-        mid = len(vs)/2
-        if r1 <= mid and r2 >= mid:
-            scores.append(0)
-        else:
-            scores.append(min(abs(mid - r1), abs(mid - r2))/mid * 100)
-    score = math.sqrt(sum([s*s for s in scores])/len(scores))
-    flight['stats']['score'] = round(score, 1)
-
-def finalize_stats(stats, covered):
-    stats['sektoren'] = len(covered)
-    if stats['left_turns'] > stats['right_turns']:
-        stats['drehrichtung'] = "(nach links)"
-        stats['drehueberschuss'] = stats['left_turns'] - stats['right_turns']
-    elif stats['left_turns'] < stats['right_turns']:
-        stats['drehrichtung'] = "(nach rechts)"
-        stats['drehueberschuss'] = stats['right_turns'] - stats['left_turns']
-    stats['prettyflighttime'] = pretty_duration(stats['flighttime'])
-
-# Create per pilot website, and gather stats
-pilots = []
-pilottemplate = env.get_template("pilot.html")
-sektor_pilots = {}
-sektor_flights = {}
-all_flights = []
-for pid, pflights in flights.items():
-    name = full_name(pflights[0])
-    covered = set()
-
-    # stats
-    stats = {
-        'schauiflights': 0,
-        'lindenflights': 0,
-        'flighttime': 0,
-        'hikes': 0,
-        'fotos': 0,
-        'sektoren': 0,
-        #'landepunkt1': 0,
-        #'landepunkt2': 0,
-        #'landepunkt3': 0,
-        'drehrichtung': "",
-        'drehueberschuss': 0,
-        'left_turns': 0,
-        'right_turns': 0,
-        'sonderwertung': 0,
+def flight_row(f, n, earned, new):
+    """What the flight tables show about a flight."""
+    left, right = f.turns
+    return {
+        'n': n,
+        'id': f.id,
+        'url': f"https://de.dhv-xc.de/flight/{f.id}",
+        'date': f.date,
+        'start': f.start.strftime("%H:%M"),
+        'takeoff': f.meta['TakeoffWaypointName'],
+        'duration': f.duration,
+        'max_alt': f.max_alt,
+        'gain': f.elevation_gain,
+        'thermals': f.thermals(),
+        'left_turns': left,
+        'right_turns': right,
+        'km': round(f.meta['BestTaskDistance'] / 1000, 1),
+        'task': f.meta['BestTaskType'],
+        'points': round(f.meta['BestTaskPoints']),
+        'hike': f.is_hike,
+        'photos': f.has_photos,
+        'achievements': [(a, a.id in new) for a in earned],
+        'new_count': sum(1 for a in earned if a.id in new),
     }
 
-    # if pid == '10564':
-    #     stats['sonderwertung'] += 1
-    # if pid == '14869':
-    #     stats['sonderwertung'] += 3
-    # if pid == '12218':
-    #     stats['sonderwertung'] += 2
-    # if pid == '771':
-    #     stats['sonderwertung'] += 1
-    if pid == '14475':
-      stats['sonderwertung'] += 1  
-    if pid == '14679':
-      stats['sonderwertung'] += 1  
 
-    # Best average flight
-    best_avg_flight = min(pflights, key=lambda f: f['stats']['score'])
-    best_avg_flight['is_best'] = True
+class Pilot:
+    def __init__(self, pid, flights):
+        self.pid = pid
+        self.flights = flights
+        self.name = f"{flights[0].meta['FirstName']} {flights[0].meta['LastName']}"
+        self.season_flights = [f for f in flights if in_season(f)]
+        self.newcomer = len(self.season_flights) > config.NEWCOMER_SHARE * len(flights)
 
-    data = {}
-    # data['lpradius1'] = constants.lpradius1
-    # data['lpradius2'] = constants.lpradius2
-    # data['lpradius3'] = constants.lpradius3
-    data['flights'] = []
-    for n, f in enumerate(pflights):
-        id = f['IDFlight']
+        # Go through the pilot's flights in order, and note when each
+        # achievement was earned first, and how often after that.
+        self.unlocked = {}  # achievement id -> {'flight', 'more'}
+        self.rows = []
+        for f in flights:
+            earned = achievements.evaluate(f)
+            new = set()
+            for a in earned:
+                if a.id in self.unlocked:
+                    self.unlocked[a.id]['more'] += 1
+                else:
+                    self.unlocked[a.id] = {'flight': f, 'more': 0}
+                    new.add(a.id)
+            if in_season(f):
+                self.rows.append(flight_row(f, len(self.rows) + 1, earned, new))
 
-        sektoren = f['stats']['sektoren']
-        for s in sektoren:
-            if s not in sektor_flights:
-                sektor_flights[s] = 0
-            sektor_flights[s] += 1
+        def unlocked_list(pred):
+            return [(a, self.unlocked[a.id]) for a in achievements.all_achievements
+                    if a.id in self.unlocked and pred(self.unlocked[a.id]['flight'])]
+        self.this_season = unlocked_list(in_season)
+        self.earlier = unlocked_list(lambda f: not in_season(f))
+        self.open = [a for a in achievements.all_achievements if a.id not in self.unlocked]
+        self.score = len(self.this_season)
 
-        # Neue sektoren
-        new = set(sektoren).difference(covered)
-        covered.update(new)
+        self.stats = self.season_stats()
 
-        # update stats
-        stats['flighttime'] += int(f['FlightDuration'])
-        stats['left_turns'] += f['stats']['left_turns']
-        stats['right_turns'] += f['stats']['right_turns']
-        # if f['stats']['landepunktabstand'] < constants.lpradius1:
-        #     stats['landepunkt1'] += 1
-        # elif f['stats']['landepunktabstand'] < constants.lpradius2:
-        #     stats['landepunkt2'] += 1
-        # elif f['stats']['landepunktabstand'] < constants.lpradius3:
-        #     stats['landepunkt3'] += 1
-
-        if f['TakeoffWaypointName'] == "Schauinsland":
-            stats['schauiflights'] += 1
-        if f['TakeoffWaypointName'] == "Lindenberg":
-            stats['lindenflights'] += 1
-
-        is_hike = False
-        if f['TakeoffWaypointName'] == "Schauinsland" and int(f['CountComments']) > 0:
-            comments = json.load(open(f'_flights/{id}.comments.json'))
-            for c in comments['data']:
-                if str(c['FKAuthor']) == pid and bool(hike_and_fly_re.search(c["CommentText"])):
-                    is_hike = True
-
-        if is_hike:
-            stats['hikes'] += 1
-
-        has_fotos = int(f['HasPhotos']) > 0
-        if has_fotos:
-            stats['fotos'] += 1
-
-        fd = {
-          'pid': pid,
-          'name': name,
-          'n': n+1,
-          'id': id,
-          'datum': datetime.date.fromisoformat(f['FlightDate']).strftime("%d.%m."),
-          'landeplatz': f['TakeoffWaypointName'],
-          'flugzeit_sekunden': f['FlightDuration'],
-          #'landepunktabstand_meter': f['stats']['landepunktabstand'],
-          #'landepunktabstand': pretty_landepunktabstand(f['stats']['landepunktabstand']),
-          'neue_sektoren': " ".join(sorted(list(new))),
-          'neue_sektoren_anzahl': len(new),
-          'fotos': has_fotos,
-          'hike': is_hike,
-          'stats': f['stats'],
-          'is_best': 'is_best' in f,
-          'url': f"https://de.dhv-xc.de/flight/{id}",
+    def season_stats(self):
+        fs = self.season_flights
+        return {
+            'flights': len(fs),
+            'schaui': sum(1 for f in fs if f.meta['TakeoffWaypointName'] == "Schauinsland"),
+            'linden': sum(1 for f in fs if f.meta['TakeoffWaypointName'] == "Lindenberg"),
+            'duration': sum(f.duration for f in fs),
+            'gain': sum(f.elevation_gain for f in fs),
+            'thermals': sum(f.thermals() for f in fs),
+            'left_turns': sum(f.turns[0] for f in fs),
+            'right_turns': sum(f.turns[1] for f in fs),
+            'low_saves': sum(f.low_saves() for f in fs),
+            'hikes': sum(1 for f in fs if f.is_hike),
+            'photos': sum(1 for f in fs if f.has_photos),
+            'max_alt': max((f.max_alt for f in fs), default=0),
+            'max_km': max((round(f.meta['BestTaskDistance'] / 1000, 1) for f in fs), default=0),
+            'history_flights': len(self.flights),
         }
-        data['flights'].append(fd)
-        all_flights.append(fd)
-
-    # Finalize stats
-    finalize_stats(stats, covered)
-
-    # Sektor heat map
-    for s in covered:
-        if s not in sektor_pilots:
-            sektor_pilots[s] = 0
-        sektor_pilots[s] += 1
-
-    pilots.append({
-        'pid': pid,
-        'name': name,
-        'stats': stats,
-        'best_flight': best_avg_flight,
-    })
-
-    # Write per-pilot website
-    data['pid'] = pid
-    data['name'] = name
-    data['stats'] = stats
-    data['now'] = now
-    data['latest_flight'] = latest_flight
-    data['count_flight'] = len(flight_data)
-    data['best_flight'] = best_avg_flight
-    pilottemplate\
-      .stream(data) \
-      .dump(open(f'_out/pilot{pid}.html', 'w'))
 
 
-# Sort pilots (TODO)
-pilots.sort(key = lambda p: p['best_flight']['stats']['score'])
-for i, p in enumerate(pilots):
-    p['rank'] = i + 1
+def rank(pilots):
+    """Sort by score, equal scores share a rank."""
+    pilots = sorted(pilots, key=lambda p: (-p.score, p.name))
+    ranked = []
+    for i, p in enumerate(pilots):
+        r = ranked[-1][0] if ranked and ranked[-1][1].score == p.score else i + 1
+        ranked.append((r, p))
+    return ranked
 
-# Turn statistics
-turn_stats = {
-  'least_rel_diff': min(
-    [ (p['name'], p['pid'],
-      100 * abs(p['stats']['left_turns'] - p['stats']['right_turns']) / \
-      (p['stats']['left_turns'] + p['stats']['right_turns']))
-    for p in pilots if (p['stats']['left_turns'] + p['stats']['right_turns']) > 100
-    ], key = lambda pair: pair[2]),
-  'max_rel_diff_left': max(
-    [ (p['name'], p['pid'],
-      100 * (p['stats']['left_turns'] - p['stats']['right_turns']) / \
-      (p['stats']['left_turns'] + p['stats']['right_turns']))
-    for p in pilots if (p['stats']['left_turns'] + p['stats']['right_turns']) > 100
-    ], key = lambda pair: pair[2]),
-  'max_abs_diff_left': max(
-    [ (p['name'], p['pid'], (p['stats']['left_turns'] - p['stats']['right_turns']))
-    for p in pilots if (p['stats']['left_turns'] + p['stats']['right_turns']) > 100
-    ], key = lambda pair: pair[2]),
-  'max_rel_diff_right': max(
-    [ (p['name'], p['pid'],
-      100 * (p['stats']['right_turns'] - p['stats']['left_turns']) / \
-      (p['stats']['left_turns'] + p['stats']['right_turns']))
-    for p in pilots if (p['stats']['left_turns'] + p['stats']['right_turns']) > 100
-    ], key = lambda pair: pair[2]),
-  'max_abs_diff_right': max(
-    [ (p['name'], p['pid'], (p['stats']['right_turns'] - p['stats']['left_turns']))
-    for p in pilots if (p['stats']['left_turns'] + p['stats']['right_turns']) > 100
-    ], key = lambda pair: pair[2]),
-}
+def turn_stats(pilots):
+    # Who are the biggest and smallest Drehwürmer this season?
+    candidates = [p for p in pilots if p.stats['left_turns'] + p.stats['right_turns'] > 100]
+    if not candidates:
+        return []
+    def rel(p, sign):
+        s = p.stats
+        return 100 * sign * (s['left_turns'] - s['right_turns']) / (s['left_turns'] + s['right_turns'])
+    def absdiff(p, sign):
+        return sign * (p.stats['left_turns'] - p.stats['right_turns'])
+    rows = [
+        ("Ausgeglichenster Dreher (relativ)", min(candidates, key=lambda p: abs(rel(p, 1))), lambda p: f"{abs(rel(p, 1)):.0f}%"),
+        ("Größter Linksdreher (relativ)", max(candidates, key=lambda p: rel(p, 1)), lambda p: f"{rel(p, 1):.0f}%"),
+        ("Größter Linksdreher (absolut)", max(candidates, key=lambda p: absdiff(p, 1)), lambda p: f"{absdiff(p, 1)}"),
+        ("Größter Rechtsdreher (relativ)", max(candidates, key=lambda p: rel(p, -1)), lambda p: f"{rel(p, -1):.0f}%"),
+        ("Größter Rechtsdreher (absolut)", max(candidates, key=lambda p: absdiff(p, -1)), lambda p: f"{absdiff(p, -1)}"),
+    ]
+    # e.g. no one with more left than right turns
+    return [(label, p, fmt(p)) for (label, p, fmt) in rows if not fmt(p).startswith("-")]
 
-# Write main website
-data = {}
-data['pilots'] = pilots
-data['now'] = now
-data['latest_flight'] = latest_flight
-data['count_flight'] = len(flight_data)
-data['turn_stats'] = turn_stats
-data['median_stats'] = median_stats
-env.get_template("index.html") \
-  .stream(data) \
-  .dump(open(f'_out/index.html', 'w'))
+def catalog(all_pilots):
+    """Per achievement: how many pilots have it from earlier seasons, and how many unlocked it this season."""
+    stats = {}
+    for a in achievements.all_achievements:
+        before = sum(1 for p in all_pilots
+                     if a.id in p.unlocked and not in_season(p.unlocked[a.id]['flight']))
+        new = [p for p in all_pilots
+               if a.id in p.unlocked and in_season(p.unlocked[a.id]['flight'])]
+        first = min(new, key=lambda p: p.unlocked[a.id]['flight'].start, default=None)
+        stats[a.id] = {'before': before, 'new': len(new), 'first': first}
+    return stats
 
-# Write main data as CSV
-with open('_out/data.json', 'w', encoding='utf-8') as f:
-    json.dump(data, f, ensure_ascii=False, indent=4)
 
-# Write Flight data to CSV file
+def main():
+    os.makedirs('_out', exist_ok=True)
+    shutil.copytree('templates/static', '_out/static', dirs_exist_ok=True)
 
-with open('flights.csv', 'w', newline='') as csvfile:
-    w = csv.DictWriter(csvfile, all_flights[0].keys())
-    w.writeheader()
-    for fd in all_flights:
-        w.writerow(fd)
+    flights = load_flights()
+    season_flights = [f for f in flights if in_season(f)]
+
+    by_pilot = {}
+    for f in flights:
+        by_pilot.setdefault(f.pid, []).append(f)
+    all_pilots = [Pilot(pid, fs) for pid, fs in by_pilot.items()]
+    pilots = [p for p in all_pilots if p.season_flights]
+
+    common = {
+        'season': config.SEASON,
+        'now': now,
+        'count_flight': len(season_flights),
+        'latest_flight': pretty_date(max(f.start for f in season_flights), True) if season_flights else None,
+        'sprite': icons.sprite(),
+        'groups': achievements.groups,
+    }
+
+    cat = catalog(all_pilots)
+
+    pilottemplate = env.get_template("pilot.html")
+    for p in pilots:
+        pilottemplate.stream(common, p=p, catalog=cat).dump(f'_out/pilot{p.pid}.html')
+
+    newcomers = rank([p for p in pilots if p.newcomer])
+    others = rank([p for p in pilots if not p.newcomer])
+    env.get_template("index.html").stream(
+        common,
+        newcomers=newcomers,
+        others=others,
+        pilots=sorted(pilots, key=lambda p: p.name),
+        turn_stats=turn_stats(pilots),
+        newcomer_percent=round(config.NEWCOMER_SHARE * 100),
+        achievement_count=len(achievements.all_achievements),
+    ).dump('_out/index.html')
+
+    env.get_template("abzeichen.html").stream(
+        common,
+        catalog=cat,
+        places=places.places,
+        pilot_count=len(pilots),
+        earlier_pilot_count=sum(1 for p in all_pilots if len(p.flights) > len(p.season_flights)),
+    ).dump('_out/abzeichen.html')
+
+    # Machine-readable results, e.g. for archiving
+    with open('_out/data.json', 'w', encoding='utf-8') as f:
+        json.dump({
+            'season': config.SEASON,
+            'updated': now,
+            'rankings': {
+                name: [{'rank': r, 'pid': p.pid, 'name': p.name, 'score': p.score,
+                        'achievements': [a.id for a, _ in p.this_season]}
+                       for r, p in ranking]
+                for name, ranking in [('newcomers', newcomers), ('others', others)]
+            },
+        }, f, ensure_ascii=False, indent=1)
+
+    print(f"Wrote website: {len(pilots)} pilots ({len(newcomers)} newcomers), "
+          f"{len(season_flights)} flights this season, {len(flights)} in history")
+
+if __name__ == "__main__":
+    main()
