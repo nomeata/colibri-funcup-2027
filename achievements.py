@@ -327,8 +327,8 @@ groups = [
         [
             ("frueh", "Frühaufsteher", "Start vor 9 Uhr.", "sunrise", None,
              lambda f: f.start.hour < 9),
-            ("mittag", "High Noon", "Start zwischen 11 und 13 Uhr.", "sun", None,
-             lambda f: 11 <= f.start.hour < 13),
+            ("mittag", "High Noon", "Start zwischen 11:45 und 12:15 Uhr.", "sun", None,
+             lambda f: datetime.time(11, 45) <= f.start.time() <= datetime.time(12, 15)),
             ("abend", "Nachteule", "Start ab 18 Uhr.", "moon", None,
              lambda f: f.start.hour >= 18),
         ],
