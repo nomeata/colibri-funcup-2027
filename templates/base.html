@@ -65,7 +65,7 @@ section.map a.fullscreen {
 section.map a.fullscreen:hover { background: #f4f4f4; }
 /* on phones, use the full width of the screen */
 @media (max-width: 600px) {
-  section.map { width: 100vw; margin-left: calc(50% - 50vw); }
+  section.map { margin-left: calc(-1 * var(--grid-gutter) / 2); margin-right: calc(-1 * var(--grid-gutter) / 2); }
   section.map iframe { border-left: none !important; border-right: none !important; }
 }
 {% block style %}{% endblock %}

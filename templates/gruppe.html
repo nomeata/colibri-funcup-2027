@@ -14,10 +14,9 @@
 }
 .catalog summary::-webkit-details-marker { display: none; }
 .catalog summary:hover { background-color: rgba(0,0,0,.04); }
-.catalog .count { text-align: right; line-height: 1.1; white-space: nowrap; }
-.catalog .count strong { font-size: 2em; }
-.catalog .count .desc { font-size: .85em; }
-.catalog .chevron { color: #999; transition: transform .15s; }
+.catalog .count { text-align: right; font-size: 2em; font-weight: bold; }
+.catalog .count small { font-size: .5em; font-weight: normal; color: #888; }
+.catalog .chevron { color: #999; font-size: 1.2em; transition: transform .15s; }
 .catalog details[open] .chevron { transform: rotate(90deg); }
 .catalog .who { padding: 0 1rem .8rem calc(4em + 2rem); }
 .catalog .who p { margin: .3rem 0; }
@@ -56,19 +55,13 @@
 <span>{{ icon(a, "big") }}</span>
 <span><strong>{{ a.title }}</strong>{% if a.tier is not none %} <span class="desc">({{ tiers[a.tier] }})</span>{% endif %}{% if a.description %}<br/>
 <span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span>{% endif %}</span>
-<span class="count">
-{%- if c.before or c.new -%}
-<strong>{{ c.new }}</strong><br/><span class="desc">neu{% if c.before %}, {{ c.before }} früher{% endif %}</span>
-{%- else -%}
-<span class="desc">noch niemand</span>
-{%- endif -%}
-</span>
+<span class="count" title="{{ c.new }} diese Saison neu, {{ c.before }} früher">{{ c.new }}{% if c.before %} <small>({{ c.before }})</small>{% endif %}</span>
 <span class="chevron">▸</span>
 </summary>
 <div class="who">
-{% if c.new_pilots %}<p><span class="desc">Diese Saison:</span>
+{% if c.new_pilots %}<p><span class="desc">Diese Saison ({{ c.new }}):</span>
 {% for p in c.new_pilots %}{{ pilot_link(p, a) }}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
-{% if c.before_pilots %}<p><span class="desc">Früher:</span>
+{% if c.before_pilots %}<p><span class="desc">Früher ({{ c.before }}):</span>
 {% for p in c.before_pilots %}{{ pilot_link(p, a) }}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
 {% if not c.new_pilots and not c.before_pilots %}<p class="desc">Hat noch niemand erflogen.</p>{% endif %}
 </div>
