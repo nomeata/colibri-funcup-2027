@@ -16,7 +16,7 @@
 {# An earned achievement, with the first flight; opens to the later flights that earned it, if any #}
 {% macro earned(a, u) %}
 {% set head %}
-{% call achievement_head(a) %}<br/>{{ flight_link(u.flight) }}{% if u.detail %} <span class="desc">· {{ u.detail }}</span>{% endif %}{% endcall %}
+{% call achievement_head(a) %}<br/>{{ flight_link(u.flight) }}{% if u.detail %} <span class="desc">({{ u.detail }})</span>{% endif %}{% endcall %}
 <span class="count">{% if u.later %}<strong title="So oft erflogen">{{ 1 + u.later|length }}</strong><small><span class="chevron">▸</span></small>{% endif %}</span>
 {% endset %}
 {% if u.later %}
