@@ -7,7 +7,8 @@
 /* each achievement is a box that opens to show who has it */
 .catalog details { border-bottom: 1px solid #eee; }
 .catalog details:nth-child(odd) { background-color: #f6f6f6; }
-.catalog details:target { background-color: #fff3b0; animation: highlight 2.5s ease-out; scroll-margin-top: 30vh; }
+.catalog details:target { scroll-margin-top: 30vh; }
+.catalog details:target > summary { background-color: #fff3b0; animation: highlight 2.5s ease-out; }
 .catalog summary {
   display: grid; grid-template-columns: 4em 1fr 3.5em; gap: 0 1rem; align-items: center;
   padding: .6rem 1rem; cursor: pointer; list-style: none;
