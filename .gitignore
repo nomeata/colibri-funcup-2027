@@ -1,10 +1,11 @@
-sektoren.html
-sektoren.json
-
-_flights
-_out
-_stats
+# downloaded data and caches
 _tmp
+_flights
+_stats
+_dem
+
+# generated website
+_out
+
 __pycache__
-flights.csv
-sektoren-airspace.txt
+.direnv

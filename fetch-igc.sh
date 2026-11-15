@@ -2,6 +2,9 @@
 
 set -e
 
+# seconds to wait between requests
+throttle=${THROTTLE:-1}
+
 mkdir -p _flights
 
 for id in $(jq -r '.[]["IDFlight"]' < _tmp/flights.json | sort -n ); do
@@ -22,11 +25,12 @@ for id in $(jq -r '.[]["IDFlight"]' < _tmp/flights.json | sort -n ); do
       exit 1
     fi
     gzip -9 "_flights/$id.igc"
+    sleep "$throttle"
   fi
 
 done
 
-for id in $(jq -r '.[] | select(.CountComments != "0") | .IDFlight' < _tmp/flights.json | sort -n ); do
+for id in $(jq -r '.[] | select((.CountComments|tonumber) > 0) | .IDFlight' < _tmp/flights.json | sort -n ); do
   if [ ! -e "_flights/$id.comments.json" ]; then
     echo "$id: comments"
     wget \
@@ -37,5 +41,6 @@ for id in $(jq -r '.[] | select(.CountComments != "0") | .IDFlight' < _tmp/fligh
         --keep-session-cookies \
 	"https://de.dhv-xc.de/api/fli/comments?fkflight=$id" \
 	-O "_flights/$id.comments.json"
+    sleep "$throttle"
   fi
 done
