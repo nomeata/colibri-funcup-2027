@@ -45,10 +45,9 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 {% endif %}
 </div>
 
-<input type="radio" id="tab-earlier" name="ach"/><label for="tab-earlier">Früher ({{ p.earlier|length }})</label>
+<input type="radio" id="tab-earlier" name="ach"/><label for="tab-earlier" title="Abzeichen aus früheren Saisons, sie zählen dieses Jahr nicht">Früher ({{ p.earlier|length }})</label>
 <div class="panel">
 {% if p.earlier %}
-<p class="text-center desc">Diese Abzeichen gab es schon in früheren Saisons, sie zählen dieses Jahr nicht.</p>
 <table class="striped">
 <tbody>
 {% for a, u in p.earlier %}
