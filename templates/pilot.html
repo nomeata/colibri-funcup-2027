@@ -80,10 +80,8 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <div class="panel">
 <div class="catalog">
 {% for a in p.open %}
-{% set c = catalog[a.id] %}
 <div><div class="head">
 {% call achievement_head(a, true) %}{% endcall %}
-<span class="count" title="{{ c.new }} diese Saison neu, {{ c.before }} früher"><strong>{{ c.new }}</strong><small>({{ c.before }})</small></span>
 </div></div>
 {% endfor %}
 </div>

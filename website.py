@@ -242,7 +242,7 @@ def main():
 
     pilottemplate = env.get_template("pilot.html")
     for p in pilots:
-        pilottemplate.stream(common, p=p, catalog=cat).dump(f'_out/pilot{p.pid}.html')
+        pilottemplate.stream(common, p=p).dump(f'_out/pilot{p.pid}.html')
 
     newcomers = rank([p for p in pilots if p.newcomer])
     others = rank([p for p in pilots if not p.newcomer])
