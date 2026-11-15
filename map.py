@@ -39,14 +39,14 @@ def add_places(m, labels=False):
     for p in places:
         folium.Circle(
             location=(p.lat, p.lon), radius=p.radius,
-            color="#e65100", weight=3, fill=True, fill_opacity=0.35,
+            color="#1435b8", weight=3, fill=True, fill_opacity=0.3,
             tooltip=f"{p.name} ({p.radius} m)",
         ).add_to(layer)
         if labels:
             folium.Marker(
                 location=(p.lat, p.lon),
                 icon=folium.DivIcon(
-                    html=f'<div style="font: bold 12px sans-serif; color: #4e342e; white-space: nowrap; '
+                    html=f'<div style="font: bold 12px sans-serif; color: #0d2470; white-space: nowrap; '
                          f'text-shadow: 0 0 3px #fff, 0 0 3px #fff; transform: translate(-50%, -150%)">{p.name}</div>',
                     icon_size=(0, 0)),
             ).add_to(layer)
