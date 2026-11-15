@@ -53,6 +53,11 @@ section.map a.fullscreen {
   font-size: .9em; text-decoration: none;
 }
 section.map a.fullscreen:hover { background: #f4f4f4; }
+/* on phones, use the full width of the screen */
+@media (max-width: 600px) {
+  section.map { width: 100vw; margin-left: calc(50% - 50vw); }
+  section.map iframe { border-left: none !important; border-right: none !important; }
+}
 {% block style %}{% endblock %}
 </style>
 </head>
