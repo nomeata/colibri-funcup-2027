@@ -69,14 +69,5 @@
 {% endfor %}
 </section>
 
-<script>
-// open the achievement linked to, e.g. from a pilot's page
-function openTarget() {
-  var d = location.hash && document.getElementById(location.hash.slice(1));
-  if (d && d.tagName == "DETAILS") d.open = true;
-}
-openTarget();
-window.addEventListener("hashchange", openTarget);
-</script>
 
 {% endblock %}
