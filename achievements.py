@@ -20,7 +20,7 @@ from places import places
 with open("gipfel.json", encoding="utf-8") as f:
     SUMMITS = json.load(f)
 SUMMIT_DISTANCE = 1000  # meters
-SUMMIT_BELOW = 80       # meters
+SUMMIT_BELOW = 100      # meters
 
 TIERS = ["Holz", "Bronze", "Silber", "Gold", "Platin"]
 
@@ -263,7 +263,7 @@ groups = [
              "Landung auf einem Gipfel.", "summit", None,
              lambda f: f.summit is not None,
              f"Höchstens {SUMMIT_DISTANCE // 1000} km vom Gipfel und höchstens {SUMMIT_BELOW} m tiefer. "
-             "Gipfel sind die mit Namen in OpenStreetMap, ab 1000 m. Der Schauinsland zählt nicht."),
+             "Gipfel sind die mit Namen in OpenStreetMap, ab 1000 m und ohne höheren Gipfel im Umkreis von 1,5 km. Der Schauinsland zählt nicht."),
             ("hike", "Hike & Fly",
              "Start am Schauinsland, „hike“ im eigenen Kommentar.", "hike", None,
              lambda f: f.is_hike),
