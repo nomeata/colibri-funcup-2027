@@ -20,12 +20,14 @@
 <span class="count">{% if u.later %}<strong title="So oft erflogen">{{ 1 + u.later|length }}</strong><small><span class="chevron">▸</span></small>{% endif %}</span>
 {% endset %}
 {% if u.later %}
-<details id="a-{{ a.id }}"><summary>{{ head }}</summary>
+<div id="a-{{ a.id }}">
+<input type="checkbox" class="toggle" id="open-{{ a.id }}"/>
+<label class="head" for="open-{{ a.id }}">{{ head }}</label>
 <div class="who"><p>
 {% for f, detail in u.later %}{{ flight_link(f) }}{% if detail %} <span class="desc">({{ detail }})</span>{% endif %}{{ ", " if not loop.last }}{% endfor %}</p></div>
-</details>
+</div>
 {% else %}
-<div class="box" id="a-{{ a.id }}">{{ head }}</div>
+<div id="a-{{ a.id }}"><div class="head">{{ head }}</div></div>
 {% endif %}
 {% endmacro %}
 
@@ -79,10 +81,10 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <div class="catalog">
 {% for a in p.open %}
 {% set c = catalog[a.id] %}
-<div class="box">
+<div><div class="head">
 {% call achievement_head(a, true) %}{% endcall %}
 <span class="count" title="{{ c.new }} diese Saison neu, {{ c.before }} früher"><strong>{{ c.new }}</strong><small>({{ c.before }})</small></span>
-</div>
+</div></div>
 {% endfor %}
 </div>
 </div>
