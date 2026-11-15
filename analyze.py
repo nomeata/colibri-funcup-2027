@@ -155,6 +155,9 @@ def analyze(track):
         'circles': circles,
         'sektoren': sektoren.sectors_of_track(lat, lon),
         'extrema': extrema,
+        # where the flight ended, and the ground elevation there
+        'landing': [round(float(lat[-1]), 5), round(float(lon[-1]), 5),
+                    None if np.isnan(ground[-1]) else int(round(ground[-1]))],
     }
 
 def work(job):

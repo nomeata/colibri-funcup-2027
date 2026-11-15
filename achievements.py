@@ -8,11 +8,19 @@
 # Everything shown to pilots is in German.
 
 import datetime
+import json
+import math
 import re
 from dataclasses import dataclass, field
 
 from analyze import zigzag
 from places import places
+
+# For the summit landing (see fetch-peaks.py)
+with open("gipfel.json", encoding="utf-8") as f:
+    SUMMITS = json.load(f)
+SUMMIT_DISTANCE = 1000  # meters
+SUMMIT_BELOW = 80       # meters
 
 TIERS = ["Holz", "Bronze", "Silber", "Gold", "Platin"]
 
@@ -154,6 +162,20 @@ class Flight:
         return sum(self.turns)
 
     @property
+    def summit(self):
+        """The summit the flight landed on, if any (the closest)."""
+        if not self.a or 'landing' not in self.a or self.a['landing'][2] is None:
+            return None
+        lat, lon, ground = self.a['landing']
+        k = math.cos(math.radians(lat))
+        best = None
+        for s in SUMMITS:
+            d = math.hypot((s['lat'] - lat) * 111195, (s['lon'] - lon) * 111195 * k)
+            if d <= SUMMIT_DISTANCE and ground >= s['height'] - SUMMIT_BELOW and (not best or d < best[0]):
+                best = (d, s)
+        return best and best[1]['name']
+
+    @property
     def sektoren(self):
         return self.a['sektoren'] if self.a else []
 
@@ -210,6 +232,55 @@ def task_group(id, name, kind, color, glyph, thresholds, titles, what):
     )
 
 groups = [
+    SimpleGroup(
+        "besonderes", "Besonderes",
+        "Was sonst noch auffällt.",
+        "#37474f",
+        [
+            ("lowsave", "Low Save",
+             "Nach 500 m Höhenverlust unter 100 m über Grund, dann wieder 500 m Steigen.", "lowsave", None,
+             lambda f: f.low_saves() > 0),
+            ("fahrstuhl", "Fahrstuhl", "Mindestens 5 m/s Steigen.", "elevator", None,
+             lambda f: (f.meta['MaxClimb'] or 0) >= 5),
+            ("spiraler", "Spiraler", "Mindestens 5 m/s Sinken.", "spiral", None,
+             lambda f: (f.meta['MinClimb'] or 0) <= -5),
+            ("gleiter", "Langer Gleiter",
+             "Mindestens 15 Minuten ohne einen Kreis.", "glider", None,
+             lambda f: f.duration >= 15*60 and f.a is not None and f.circles == 0,
+             "Kreise im Landeanflug (unter 200 m über dem Landeplatz, nach dem letzten Steigen) zählen nicht."),
+            ("weitergleiter", "Weiter Gleiter",
+             "Mindestens 7 km vom Start weg, ohne einen Kreis.", "glide-far", None,
+             lambda f: f.a is not None and f.a['max_dist_takeoff'] >= 7000 and f.circles == 0,
+             "Kreise im Landeanflug (unter 200 m über dem Landeplatz, nach dem letzten Steigen) zählen nicht."),
+            ("pionier", "Pionier",
+             "Als Erster des Jahres in einen Sektor fliegen.", "flag", None,
+             lambda f: bool(f.pioneer_sectors)),
+            ("erster", "Erster!",
+             "Der erste Flug des Jahres.", "podium", None,
+             lambda f: f.first_of_year,
+             "Unter allen Flügen im Funcup, also der Colibris am Schauinsland und Lindenberg."),
+            ("gipfel", "Gipfelstürmer",
+             "Landung auf einem Gipfel.", "summit", None,
+             lambda f: f.summit is not None,
+             f"Höchstens {SUMMIT_DISTANCE // 1000} km vom Gipfel und höchstens {SUMMIT_BELOW} m tiefer. "
+             "Gipfel sind die mit Namen in OpenStreetMap, ab 1000 m. Der Schauinsland zählt nicht."),
+            ("hike", "Hike & Fly",
+             "Start am Schauinsland, „hike“ im eigenen Kommentar.", "hike", None,
+             lambda f: f.is_hike),
+            ("fotos", "Fotograf", "Fotos im DHV-XC.", "camera", None,
+             lambda f: f.has_photos),
+        ],
+        {
+            "lowsave": lambda f: f"bis auf {min(f.low_save_points())[0]} m über Grund",
+            "fahrstuhl": lambda f: f"{fmt_decimal(f.meta['MaxClimb'])} m/s",
+            "spiraler": lambda f: f"{fmt_decimal(-f.meta['MinClimb'])} m/s",
+            "gleiter": lambda f: fmt_duration(f.duration),
+            "weitergleiter": lambda f: f"{fmt_decimal(f.a['max_dist_takeoff'] / 1000)} km vom Start",
+            "gipfel": lambda f: f.summit,
+            "pionier": lambda f: ("Sektor " if len(f.pioneer_sectors) == 1 else "Sektoren ")
+                                 + ", ".join(f.pioneer_sectors),
+        },
+    ),
     TieredGroup(
         "flugzeit", "Flugzeit",
         "Die Flugzeit laut DHV-XC.",
@@ -304,49 +375,6 @@ groups = [
         ],
         {aid: lambda f: f"{f.turns[0]} links, {f.turns[1]} rechts"
          for aid in ["links", "rechts", "ausgeglichen"]},
-    ),
-    SimpleGroup(
-        "besonderes", "Besonderes",
-        "Was sonst noch auffällt.",
-        "#37474f",
-        [
-            ("lowsave", "Low Save",
-             "Nach 500 m Höhenverlust unter 100 m über Grund, dann wieder 500 m Steigen.", "lowsave", None,
-             lambda f: f.low_saves() > 0),
-            ("fahrstuhl", "Fahrstuhl", "Mindestens 5 m/s Steigen.", "elevator", None,
-             lambda f: (f.meta['MaxClimb'] or 0) >= 5),
-            ("spiraler", "Spiraler", "Mindestens 5 m/s Sinken.", "spiral", None,
-             lambda f: (f.meta['MinClimb'] or 0) <= -5),
-            ("gleiter", "Langer Gleiter",
-             "Mindestens 15 Minuten ohne einen Kreis.", "glider", None,
-             lambda f: f.duration >= 15*60 and f.a is not None and f.circles == 0,
-             "Kreise im Landeanflug (unter 200 m über dem Landeplatz, nach dem letzten Steigen) zählen nicht."),
-            ("weitergleiter", "Weiter Gleiter",
-             "Mindestens 7 km vom Start weg, ohne einen Kreis.", "glide-far", None,
-             lambda f: f.a is not None and f.a['max_dist_takeoff'] >= 7000 and f.circles == 0,
-             "Kreise im Landeanflug (unter 200 m über dem Landeplatz, nach dem letzten Steigen) zählen nicht."),
-            ("pionier", "Pionier",
-             "Als Erster des Jahres in einen Sektor fliegen.", "flag", None,
-             lambda f: bool(f.pioneer_sectors)),
-            ("erster", "Erster!",
-             "Der erste Flug des Jahres.", "podium", None,
-             lambda f: f.first_of_year,
-             "Unter allen Flügen im Funcup, also der Colibris am Schauinsland und Lindenberg."),
-            ("hike", "Hike & Fly",
-             "Start am Schauinsland, „hike“ im eigenen Kommentar.", "hike", None,
-             lambda f: f.is_hike),
-            ("fotos", "Fotograf", "Fotos im DHV-XC.", "camera", None,
-             lambda f: f.has_photos),
-        ],
-        {
-            "lowsave": lambda f: f"bis auf {min(f.low_save_points())[0]} m über Grund",
-            "fahrstuhl": lambda f: f"{fmt_decimal(f.meta['MaxClimb'])} m/s",
-            "spiraler": lambda f: f"{fmt_decimal(-f.meta['MinClimb'])} m/s",
-            "gleiter": lambda f: fmt_duration(f.duration),
-            "weitergleiter": lambda f: f"{fmt_decimal(f.a['max_dist_takeoff'] / 1000)} km vom Start",
-            "pionier": lambda f: ("Sektor " if len(f.pioneer_sectors) == 1 else "Sektoren ")
-                                 + ", ".join(f.pioneer_sectors),
-        },
     ),
     SimpleGroup(
         "startplatz", "Startplätze",

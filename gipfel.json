@@ -1,0 +1,1388 @@
+[
+{
+"name": "Abhau",
+"lat": 47.6522,
+"lon": 7.96644,
+"height": 1019
+},
+{
+"name": "Höhberg",
+"lat": 47.68471,
+"lon": 7.99339,
+"height": 1005
+},
+{
+"name": "Schellenberg",
+"lat": 47.69135,
+"lon": 8.01202,
+"height": 1012
+},
+{
+"name": "Bergkopf",
+"lat": 47.70909,
+"lon": 7.93715,
+"height": 1083
+},
+{
+"name": "Rütte",
+"lat": 47.71259,
+"lon": 8.08634,
+"height": 1021
+},
+{
+"name": "Rohrenkopf",
+"lat": 47.71338,
+"lon": 7.92749,
+"height": 1176
+},
+{
+"name": "Glaserberg",
+"lat": 47.71522,
+"lon": 8.01407,
+"height": 1065
+},
+{
+"name": "Bühl",
+"lat": 47.71671,
+"lon": 8.08643,
+"height": 1028
+},
+{
+"name": "Bruggrain",
+"lat": 47.71897,
+"lon": 8.09412,
+"height": 1002
+},
+{
+"name": "Obere Hohle Tanne",
+"lat": 47.71939,
+"lon": 7.93649,
+"height": 1089
+},
+{
+"name": "Scheuerkopf",
+"lat": 47.72011,
+"lon": 7.97265,
+"height": 1022
+},
+{
+"name": "Dietenschwander Kopf",
+"lat": 47.72048,
+"lon": 7.94628,
+"height": 1101
+},
+{
+"name": "Geisberg",
+"lat": 47.72974,
+"lon": 8.07743,
+"height": 1051
+},
+{
+"name": "Hohenmuttlen",
+"lat": 47.73047,
+"lon": 7.95838,
+"height": 1154
+},
+{
+"name": "Katzenkopf",
+"lat": 47.73365,
+"lon": 8.12137,
+"height": 1006
+},
+{
+"name": "Zeller Blauen",
+"lat": 47.73421,
+"lon": 7.85173,
+"height": 1075
+},
+{
+"name": "Halden",
+"lat": 47.73585,
+"lon": 8.07946,
+"height": 1077
+},
+{
+"name": "Steinbühl",
+"lat": 47.73685,
+"lon": 7.97024,
+"height": 1151
+},
+{
+"name": "Hoheck",
+"lat": 47.73959,
+"lon": 8.11274,
+"height": 1038
+},
+{
+"name": "Herrenkopf",
+"lat": 47.73992,
+"lon": 7.98326,
+"height": 1067
+},
+{
+"name": "Hochkopf",
+"lat": 47.7414,
+"lon": 8.07903,
+"height": 1115
+},
+{
+"name": "Wildsberg",
+"lat": 47.74295,
+"lon": 7.73459,
+"height": 1031
+},
+{
+"name": "Wachtbühl",
+"lat": 47.7448,
+"lon": 8.05364,
+"height": 1069
+},
+{
+"name": "Ramse",
+"lat": 47.74571,
+"lon": 8.07278,
+"height": 1071
+},
+{
+"name": "Auf dem Köpfle",
+"lat": 47.74638,
+"lon": 7.91625,
+"height": 1007
+},
+{
+"name": "Hohberg",
+"lat": 47.74663,
+"lon": 8.08457,
+"height": 1067
+},
+{
+"name": "Hirschkopf",
+"lat": 47.75035,
+"lon": 7.84805,
+"height": 1066
+},
+{
+"name": "Bubshorn",
+"lat": 47.75073,
+"lon": 7.85896,
+"height": 1038
+},
+{
+"name": "Lehenkopf",
+"lat": 47.75107,
+"lon": 8.12474,
+"height": 1037
+},
+{
+"name": "Hohwildsberg",
+"lat": 47.75207,
+"lon": 7.73893,
+"height": 1082
+},
+{
+"name": "Brendenkopf",
+"lat": 47.75257,
+"lon": 8.07135,
+"height": 1092
+},
+{
+"name": "Wannenkopf",
+"lat": 47.75518,
+"lon": 7.93968,
+"height": 1134
+},
+{
+"name": "Hirz",
+"lat": 47.75737,
+"lon": 8.02674,
+"height": 1176
+},
+{
+"name": "Staufenkopf",
+"lat": 47.75808,
+"lon": 8.20381,
+"height": 1045
+},
+{
+"name": "Herrenschwander Kopf",
+"lat": 47.75869,
+"lon": 7.95034,
+"height": 1155
+},
+{
+"name": "Ahornkopf",
+"lat": 47.76126,
+"lon": 8.09437,
+"height": 1055
+},
+{
+"name": "Farnberg",
+"lat": 47.76239,
+"lon": 8.02709,
+"height": 1220
+},
+{
+"name": "Itterschwander Horn",
+"lat": 47.76379,
+"lon": 7.85817,
+"height": 1000
+},
+{
+"name": "Hochkopf",
+"lat": 47.76712,
+"lon": 7.98716,
+"height": 1251
+},
+{
+"name": "Gießbacherkopf",
+"lat": 47.76813,
+"lon": 8.16905,
+"height": 1091
+},
+{
+"name": "Oren",
+"lat": 47.76891,
+"lon": 8.03553,
+"height": 1174
+},
+{
+"name": "Dachseck",
+"lat": 47.76934,
+"lon": 7.85469,
+"height": 1003
+},
+{
+"name": "Schattann",
+"lat": 47.76971,
+"lon": 7.79169,
+"height": 1074
+},
+{
+"name": "Gscheidkopf",
+"lat": 47.77018,
+"lon": 7.92231,
+"height": 1064
+},
+{
+"name": "Glaserkopf",
+"lat": 47.77054,
+"lon": 8.15939,
+"height": 1120
+},
+{
+"name": "Sackköpfle",
+"lat": 47.77095,
+"lon": 8.05161,
+"height": 1034
+},
+{
+"name": "Eck",
+"lat": 47.77237,
+"lon": 8.20219,
+"height": 1068
+},
+{
+"name": "Hochgescheid",
+"lat": 47.77378,
+"lon": 7.94008,
+"height": 1211
+},
+{
+"name": "Honeck",
+"lat": 47.77613,
+"lon": 7.84281,
+"height": 1027
+},
+{
+"name": "Blauen",
+"lat": 47.77733,
+"lon": 7.70124,
+"height": 1168
+},
+{
+"name": "Ledertschobenstein",
+"lat": 47.77772,
+"lon": 8.00191,
+"height": 1220
+},
+{
+"name": "Rechberg",
+"lat": 47.77822,
+"lon": 8.06131,
+"height": 1094
+},
+{
+"name": "Tunauer Schweine",
+"lat": 47.78031,
+"lon": 7.945,
+"height": 1159
+},
+{
+"name": "1082",
+"lat": 47.78191,
+"lon": 8.19554,
+"height": 1090
+},
+{
+"name": "Hohe Zinken",
+"lat": 47.78294,
+"lon": 8.00432,
+"height": 1240
+},
+{
+"name": "Stockberg",
+"lat": 47.78343,
+"lon": 7.71714,
+"height": 1068
+},
+{
+"name": "Bötzberg",
+"lat": 47.78543,
+"lon": 8.13485,
+"height": 1215
+},
+{
+"name": "Hochstaufen",
+"lat": 47.78638,
+"lon": 8.21105,
+"height": 1103
+},
+{
+"name": "Köhlgarten Ostgipfel",
+"lat": 47.78777,
+"lon": 7.78854,
+"height": 1222
+},
+{
+"name": "Schweinekopf",
+"lat": 47.79049,
+"lon": 7.99717,
+"height": 1267
+},
+{
+"name": "Kuhkopf",
+"lat": 47.79067,
+"lon": 8.11158,
+"height": 1104
+},
+{
+"name": "Köhlgarten",
+"lat": 47.79083,
+"lon": 7.77877,
+"height": 1218
+},
+{
+"name": "Staldenkopf",
+"lat": 47.79128,
+"lon": 7.9393,
+"height": 1136
+},
+{
+"name": "Tannenkopf",
+"lat": 47.7914,
+"lon": 7.80517,
+"height": 1039
+},
+{
+"name": "Raukopf",
+"lat": 47.7917,
+"lon": 7.76077,
+"height": 1076
+},
+{
+"name": "Spitzenberg",
+"lat": 47.7937,
+"lon": 8.01425,
+"height": 1263
+},
+{
+"name": "Blößling",
+"lat": 47.79446,
+"lon": 8.00454,
+"height": 1304
+},
+{
+"name": "Wagnersberg",
+"lat": 47.79472,
+"lon": 8.19428,
+"height": 1119
+},
+{
+"name": "Steppberg",
+"lat": 47.79859,
+"lon": 8.0938,
+"height": 1217
+},
+{
+"name": "Unterer Habsberg",
+"lat": 47.79911,
+"lon": 8.14072,
+"height": 1213
+},
+{
+"name": "Sengalenkopf",
+"lat": 47.80149,
+"lon": 7.97522,
+"height": 1206
+},
+{
+"name": "Sirnitz",
+"lat": 47.80169,
+"lon": 7.76755,
+"height": 1120
+},
+{
+"name": "Weiherkopf",
+"lat": 47.80348,
+"lon": 7.77822,
+"height": 1137
+},
+{
+"name": "Oberer Habsberg",
+"lat": 47.80363,
+"lon": 8.11668,
+"height": 1266
+},
+{
+"name": "Seehalde",
+"lat": 47.80414,
+"lon": 8.17933,
+"height": 1012
+},
+{
+"name": "Hohfelsen",
+"lat": 47.80593,
+"lon": 8.06505,
+"height": 1101
+},
+{
+"name": "Kaiserberg",
+"lat": 47.8062,
+"lon": 8.05575,
+"height": 1157
+},
+{
+"name": "Stuhlskopf",
+"lat": 47.81121,
+"lon": 7.80978,
+"height": 1122
+},
+{
+"name": "Scheibenfelsen",
+"lat": 47.81328,
+"lon": 8.03189,
+"height": 1038
+},
+{
+"name": "Brenntkopf",
+"lat": 47.81331,
+"lon": 7.98163,
+"height": 1246
+},
+{
+"name": "Hohe Kelch",
+"lat": 47.81896,
+"lon": 7.82117,
+"height": 1253
+},
+{
+"name": "Schnepfhalde",
+"lat": 47.8199,
+"lon": 8.09216,
+"height": 1296
+},
+{
+"name": "Hasenhorn",
+"lat": 47.82013,
+"lon": 7.95868,
+"height": 1142
+},
+{
+"name": "Belchen",
+"lat": 47.82249,
+"lon": 7.833,
+"height": 1407
+},
+{
+"name": "Giersbühl",
+"lat": 47.82311,
+"lon": 8.18739,
+"height": 1030
+},
+{
+"name": "Kleines Spießhorn",
+"lat": 47.82592,
+"lon": 8.03789,
+"height": 1346
+},
+{
+"name": "Knöpflesbrunnen",
+"lat": 47.82665,
+"lon": 7.91319,
+"height": 1123
+},
+{
+"name": "Rollspitz",
+"lat": 47.8281,
+"lon": 7.87381,
+"height": 1245
+},
+{
+"name": "Riesenbühl",
+"lat": 47.82886,
+"lon": 8.17926,
+"height": 1094
+},
+{
+"name": "Spießhorn",
+"lat": 47.83071,
+"lon": 8.04145,
+"height": 1351
+},
+{
+"name": "Hasbacher Höhe",
+"lat": 47.83152,
+"lon": 7.9179,
+"height": 1150
+},
+{
+"name": "Hohtannen",
+"lat": 47.83381,
+"lon": 7.86073,
+"height": 1253
+},
+{
+"name": "Herzogenhorn",
+"lat": 47.83538,
+"lon": 8.01934,
+"height": 1408
+},
+{
+"name": "Kapellenkopf",
+"lat": 47.83567,
+"lon": 8.08654,
+"height": 1261
+},
+{
+"name": "Heidstein",
+"lat": 47.836,
+"lon": 7.84232,
+"height": 1275
+},
+{
+"name": "Silberberg",
+"lat": 47.83764,
+"lon": 7.99703,
+"height": 1355
+},
+{
+"name": "Dietschel",
+"lat": 47.83826,
+"lon": 7.85499,
+"height": 1247
+},
+{
+"name": "Gaisköpfle",
+"lat": 47.84041,
+"lon": 7.94672,
+"height": 1039
+},
+{
+"name": "Bildstein",
+"lat": 47.84128,
+"lon": 8.13692,
+"height": 1122
+},
+{
+"name": "Spechtsboden",
+"lat": 47.84153,
+"lon": 7.96071,
+"height": 1139
+},
+{
+"name": "Ahaberg",
+"lat": 47.84213,
+"lon": 8.1482,
+"height": 1191
+},
+{
+"name": "Lailehöhe",
+"lat": 47.84266,
+"lon": 7.90831,
+"height": 1142
+},
+{
+"name": "Schläglebachkopf",
+"lat": 47.84557,
+"lon": 8.00935,
+"height": 1313
+},
+{
+"name": "Zwerisberg",
+"lat": 47.84736,
+"lon": 8.14906,
+"height": 1155
+},
+{
+"name": "Kapellenkopf",
+"lat": 47.84767,
+"lon": 8.10641,
+"height": 1176
+},
+{
+"name": "Grafenmatt",
+"lat": 47.84787,
+"lon": 8.02043,
+"height": 1375
+},
+{
+"name": "Reutberg",
+"lat": 47.84999,
+"lon": 8.13805,
+"height": 1091
+},
+{
+"name": "Bärhalde",
+"lat": 47.85025,
+"lon": 8.07591,
+"height": 1321
+},
+{
+"name": "Pflumberg",
+"lat": 47.85371,
+"lon": 8.19321,
+"height": 1113
+},
+{
+"name": "Zweiseenblick",
+"lat": 47.85495,
+"lon": 8.07182,
+"height": 1302
+},
+{
+"name": "Breitnauer Kopf",
+"lat": 47.85537,
+"lon": 7.84076,
+"height": 1123
+},
+{
+"name": "Wiedener Hörnle",
+"lat": 47.8555,
+"lon": 7.87357,
+"height": 1178
+},
+{
+"name": "Hörnle",
+"lat": 47.85557,
+"lon": 7.87358,
+"height": 1179
+},
+{
+"name": "Horn",
+"lat": 47.85673,
+"lon": 7.93444,
+"height": 1230
+},
+{
+"name": "Hochkopf",
+"lat": 47.8583,
+"lon": 8.05822,
+"height": 1303
+},
+{
+"name": "Drehkopf",
+"lat": 47.86103,
+"lon": 8.08752,
+"height": 1195
+},
+{
+"name": "Köpfle",
+"lat": 47.86151,
+"lon": 8.04146,
+"height": 1325
+},
+{
+"name": "Hohspirn",
+"lat": 47.86299,
+"lon": 8.13515,
+"height": 1084
+},
+{
+"name": "Seebuck",
+"lat": 47.86461,
+"lon": 8.02249,
+"height": 1449
+},
+{
+"name": "Heubühl",
+"lat": 47.86475,
+"lon": 7.92507,
+"height": 1174
+},
+{
+"name": "Köpfle",
+"lat": 47.86512,
+"lon": 7.9035,
+"height": 1229
+},
+{
+"name": "Stübenwasen",
+"lat": 47.8674,
+"lon": 7.97157,
+"height": 1383
+},
+{
+"name": "Trubelsmattkopf",
+"lat": 47.8677,
+"lon": 7.8878,
+"height": 1282
+},
+{
+"name": "Langeck",
+"lat": 47.87055,
+"lon": 7.90878,
+"height": 1197
+},
+{
+"name": "Feldberg",
+"lat": 47.87399,
+"lon": 8.00467,
+"height": 1492
+},
+{
+"name": "Neustützkopf",
+"lat": 47.87496,
+"lon": 7.93244,
+"height": 1264
+},
+{
+"name": "Schuppenhörnle",
+"lat": 47.87668,
+"lon": 8.12255,
+"height": 1109
+},
+{
+"name": "Schmaleck",
+"lat": 47.87692,
+"lon": 7.97487,
+"height": 1264
+},
+{
+"name": "Baldenweger Buck",
+"lat": 47.87717,
+"lon": 8.01475,
+"height": 1458
+},
+{
+"name": "Steiertenkopf",
+"lat": 47.87801,
+"lon": 8.07749,
+"height": 1085
+},
+{
+"name": "Haldenköpfle",
+"lat": 47.87909,
+"lon": 7.89036,
+"height": 1270
+},
+{
+"name": "Immisberg",
+"lat": 47.87922,
+"lon": 7.99565,
+"height": 1368
+},
+{
+"name": "Hirschkopf",
+"lat": 47.87939,
+"lon": 7.94219,
+"height": 1269
+},
+{
+"name": "Ahornkopf",
+"lat": 47.87961,
+"lon": 7.93377,
+"height": 1243
+},
+{
+"name": "Eckle",
+"lat": 47.88387,
+"lon": 8.09699,
+"height": 1122
+},
+{
+"name": "Ramselehöhe",
+"lat": 47.88414,
+"lon": 8.07052,
+"height": 1116
+},
+{
+"name": "Kuhberg",
+"lat": 47.88722,
+"lon": 8.18006,
+"height": 1011
+},
+{
+"name": "Toter Mann",
+"lat": 47.89214,
+"lon": 7.99025,
+"height": 1323
+},
+{
+"name": "Kaspelskopf",
+"lat": 47.89272,
+"lon": 8.04992,
+"height": 1185
+},
+{
+"name": "Vögelefelsen",
+"lat": 47.89465,
+"lon": 8.19856,
+"height": 1156
+},
+{
+"name": "Winterhalde",
+"lat": 47.89471,
+"lon": 8.12171,
+"height": 1038
+},
+{
+"name": "Kesslerhöhe",
+"lat": 47.89693,
+"lon": 8.11148,
+"height": 1027
+},
+{
+"name": "Windeck",
+"lat": 47.89818,
+"lon": 8.07759,
+"height": 1213
+},
+{
+"name": "Wiesenwaldkopf",
+"lat": 47.90064,
+"lon": 8.0402,
+"height": 1279
+},
+{
+"name": "Hochfirst",
+"lat": 47.90119,
+"lon": 8.18416,
+"height": 1197
+},
+{
+"name": "Hochfahrn",
+"lat": 47.90416,
+"lon": 7.96127,
+"height": 1262
+},
+{
+"name": "Bistenkopf",
+"lat": 47.90591,
+"lon": 8.06807,
+"height": 1118
+},
+{
+"name": "Dachsbühl",
+"lat": 47.90686,
+"lon": 7.95026,
+"height": 1174
+},
+{
+"name": "Glasberg",
+"lat": 47.91001,
+"lon": 8.18755,
+"height": 1006
+},
+{
+"name": "Horneck",
+"lat": 47.91002,
+"lon": 8.02328,
+"height": 1231
+},
+{
+"name": "Bankgallihöhe",
+"lat": 47.91332,
+"lon": 8.03056,
+"height": 1217
+},
+{
+"name": "Tennenberg",
+"lat": 47.91881,
+"lon": 8.22734,
+"height": 1027
+},
+{
+"name": "Hinterwaldkopf",
+"lat": 47.91897,
+"lon": 8.01678,
+"height": 1190
+},
+{
+"name": "Roteck",
+"lat": 47.9211,
+"lon": 8.00511,
+"height": 1158
+},
+{
+"name": "Kaiserwacht",
+"lat": 47.92327,
+"lon": 8.06778,
+"height": 1042
+},
+{
+"name": "Feuerberg",
+"lat": 47.92753,
+"lon": 8.17248,
+"height": 1059
+},
+{
+"name": "Hinterberg",
+"lat": 47.93055,
+"lon": 8.10989,
+"height": 1053
+},
+{
+"name": "Fehren",
+"lat": 47.93269,
+"lon": 8.21131,
+"height": 1075
+},
+{
+"name": "Haldenbuck",
+"lat": 47.93547,
+"lon": 8.05276,
+"height": 1096
+},
+{
+"name": "Weißtannenhöhe",
+"lat": 47.94012,
+"lon": 8.11766,
+"height": 1187
+},
+{
+"name": "Die Rauh",
+"lat": 47.94428,
+"lon": 8.18178,
+"height": 1096
+},
+{
+"name": "Hohwarth",
+"lat": 47.94435,
+"lon": 8.05875,
+"height": 1108
+},
+{
+"name": "Rossberg",
+"lat": 47.94447,
+"lon": 8.08019,
+"height": 1132
+},
+{
+"name": "Dietschenberg",
+"lat": 47.94677,
+"lon": 8.14654,
+"height": 1105
+},
+{
+"name": "Otten",
+"lat": 47.95401,
+"lon": 8.04355,
+"height": 1049
+},
+{
+"name": "Wintersberg",
+"lat": 47.95504,
+"lon": 8.18356,
+"height": 1072
+},
+{
+"name": "Steinbühl",
+"lat": 47.96523,
+"lon": 8.22601,
+"height": 1152
+},
+{
+"name": "Doldenbühl",
+"lat": 47.96645,
+"lon": 8.13113,
+"height": 1111
+},
+{
+"name": "Schneeberg",
+"lat": 47.96912,
+"lon": 8.17058,
+"height": 1075
+},
+{
+"name": "Kapf",
+"lat": 47.97052,
+"lon": 8.28695,
+"height": 1031
+},
+{
+"name": "Fohrenbühl",
+"lat": 47.9713,
+"lon": 8.30293,
+"height": 1043
+},
+{
+"name": "Hochberg",
+"lat": 47.97184,
+"lon": 8.20802,
+"height": 1123
+},
+{
+"name": "Grundberg",
+"lat": 47.97631,
+"lon": 8.26447,
+"height": 1058
+},
+{
+"name": "Bossenbühl",
+"lat": 47.98012,
+"lon": 8.18457,
+"height": 1141
+},
+{
+"name": "Glasberg",
+"lat": 47.99179,
+"lon": 8.13806,
+"height": 1052
+},
+{
+"name": "Winterberg",
+"lat": 47.9933,
+"lon": 8.27079,
+"height": 1110
+},
+{
+"name": "Steinberg",
+"lat": 48.00041,
+"lon": 8.17313,
+"height": 1147
+},
+{
+"name": "Auf der Streiche",
+"lat": 48.00773,
+"lon": 8.30764,
+"height": 1022
+},
+{
+"name": "Rufeneck",
+"lat": 48.01338,
+"lon": 8.26254,
+"height": 1097
+},
+{
+"name": "Kohlwasen",
+"lat": 48.01436,
+"lon": 8.21435,
+"height": 1128
+},
+{
+"name": "Michelshöhe",
+"lat": 48.01694,
+"lon": 8.22547,
+"height": 1116
+},
+{
+"name": "Dürrenberg",
+"lat": 48.0229,
+"lon": 8.30274,
+"height": 1031
+},
+{
+"name": "Kapfenberg",
+"lat": 48.02627,
+"lon": 8.09331,
+"height": 1056
+},
+{
+"name": "Kesselberg",
+"lat": 48.0286,
+"lon": 8.275,
+"height": 1068
+},
+{
+"name": "Oberlinacher Höhe",
+"lat": 48.03105,
+"lon": 8.23029,
+"height": 1081
+},
+{
+"name": "Sommerberg",
+"lat": 48.03105,
+"lon": 8.24217,
+"height": 1088
+},
+{
+"name": "Mühleberg",
+"lat": 48.03685,
+"lon": 8.29705,
+"height": 1010
+},
+{
+"name": "Großer Hausberg",
+"lat": 48.04064,
+"lon": 8.20256,
+"height": 1045
+},
+{
+"name": "Hirschbühl",
+"lat": 48.0522,
+"lon": 8.27803,
+"height": 1027
+},
+{
+"name": "Staatsberg",
+"lat": 48.05331,
+"lon": 8.1761,
+"height": 1078
+},
+{
+"name": "Bosberg",
+"lat": 48.05614,
+"lon": 8.23421,
+"height": 1064
+},
+{
+"name": "Hochkopf",
+"lat": 48.05845,
+"lon": 8.04791,
+"height": 1089
+},
+{
+"name": "Sonnenberg",
+"lat": 48.06075,
+"lon": 8.21402,
+"height": 1053
+},
+{
+"name": "Kandel",
+"lat": 48.06255,
+"lon": 8.01132,
+"height": 1231
+},
+{
+"name": "Rappeneck",
+"lat": 48.06397,
+"lon": 8.26621,
+"height": 1061
+},
+{
+"name": "Sattelhöhe",
+"lat": 48.0684,
+"lon": 8.0187,
+"height": 1219
+},
+{
+"name": "Hohe Steig",
+"lat": 48.07114,
+"lon": 8.11818,
+"height": 1013
+},
+{
+"name": "Hornkopf",
+"lat": 48.07318,
+"lon": 8.07194,
+"height": 1123
+},
+{
+"name": "Kleiner Hornkopf",
+"lat": 48.07547,
+"lon": 8.0604,
+"height": 1004
+},
+{
+"name": "Spitzberg",
+"lat": 48.07569,
+"lon": 8.21161,
+"height": 1075
+},
+{
+"name": "Brend",
+"lat": 48.07942,
+"lon": 8.15725,
+"height": 1153
+},
+{
+"name": "Schlegelberg",
+"lat": 48.08101,
+"lon": 8.28303,
+"height": 1023
+},
+{
+"name": "Wolfsgrubenkapf",
+"lat": 48.08113,
+"lon": 8.03453,
+"height": 1115
+},
+{
+"name": "Günterfelsen",
+"lat": 48.08932,
+"lon": 8.15291,
+"height": 1134
+},
+{
+"name": "Katzenbühl",
+"lat": 48.09035,
+"lon": 8.17363,
+"height": 1055
+},
+{
+"name": "Rosseck",
+"lat": 48.09356,
+"lon": 8.1414,
+"height": 1159
+},
+{
+"name": "Schlossberg",
+"lat": 48.09744,
+"lon": 8.29824,
+"height": 1001
+},
+{
+"name": "Kesselberg",
+"lat": 48.09937,
+"lon": 8.27247,
+"height": 1043
+},
+{
+"name": "Mosenberg",
+"lat": 48.10318,
+"lon": 8.24084,
+"height": 1048
+},
+{
+"name": "Mühleberg",
+"lat": 48.10838,
+"lon": 8.2223,
+"height": 1037
+},
+{
+"name": "Schultiskopf",
+"lat": 48.10896,
+"lon": 8.09441,
+"height": 1060
+},
+{
+"name": "Obereck",
+"lat": 48.11296,
+"lon": 8.11698,
+"height": 1181
+},
+{
+"name": "Ibichkopf",
+"lat": 48.11385,
+"lon": 8.10671,
+"height": 1148
+},
+{
+"name": "Griesbacher Eck",
+"lat": 48.11476,
+"lon": 8.12897,
+"height": 1181
+},
+{
+"name": "Leibereck",
+"lat": 48.11806,
+"lon": 8.22539,
+"height": 1012
+},
+{
+"name": "Tafelbühl",
+"lat": 48.12831,
+"lon": 8.08419,
+"height": 1087
+},
+{
+"name": "Blindenhöhe",
+"lat": 48.12901,
+"lon": 8.18153,
+"height": 1037
+},
+{
+"name": "Braunhörnle",
+"lat": 48.13076,
+"lon": 8.09696,
+"height": 1132
+},
+{
+"name": "Rohrhardsberg",
+"lat": 48.13157,
+"lon": 8.12563,
+"height": 1154
+},
+{
+"name": "Steinbühl",
+"lat": 48.13484,
+"lon": 8.14236,
+"height": 1018
+},
+{
+"name": "Gitschbühl",
+"lat": 48.13705,
+"lon": 8.17711,
+"height": 1026
+},
+{
+"name": "Rotenberg",
+"lat": 48.14104,
+"lon": 8.17199,
+"height": 1028
+},
+{
+"name": "Passeck",
+"lat": 48.14151,
+"lon": 8.12147,
+"height": 1073
+},
+{
+"name": "Watzeck",
+"lat": 48.15021,
+"lon": 8.13981,
+"height": 1059
+},
+{
+"name": "Kroatenbühl",
+"lat": 48.15509,
+"lon": 8.13987,
+"height": 1050
+},
+{
+"name": "Geißberg",
+"lat": 48.1563,
+"lon": 8.1451,
+"height": 1051
+},
+{
+"name": "Hohkopf",
+"lat": 48.1574,
+"lon": 8.13679,
+"height": 1050
+},
+{
+"name": "Silberberg",
+"lat": 48.15753,
+"lon": 8.17955,
+"height": 1025
+},
+{
+"name": "Biggertkopf",
+"lat": 48.16485,
+"lon": 8.12618,
+"height": 1016
+},
+{
+"name": "Ruttenbühl",
+"lat": 48.17152,
+"lon": 8.13428,
+"height": 1003
+},
+{
+"name": "Gschasikopf",
+"lat": 48.18061,
+"lon": 8.12914,
+"height": 1051
+}
+]
