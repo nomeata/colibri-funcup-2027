@@ -103,7 +103,7 @@ def tooltip(a):
     t = a.title
     if a.tier is not None:
         t = f"{a.title} ({achievements.TIERS[a.tier]})"
-    return f"{t}: {a.description}"
+    return f"{t}: {a.description}" if a.description else t
 
 def icon(a, cls="", title=None):
     if title is None:

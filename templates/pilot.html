@@ -9,8 +9,8 @@
 {% endmacro %}
 
 {% macro achievement_cell(a) %}
-<td class="wrap"><a href="abzeichen.html#a-{{ a.id }}" title="Zum Abzeichen in der Übersicht"><strong>{{ a.title }}</strong></a><br/>
-<span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span></td>
+<td class="wrap"><a href="abzeichen.html#a-{{ a.id }}" title="Zum Abzeichen in der Übersicht"><strong>{{ a.title }}</strong></a>{% if a.description %}<br/>
+<span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span>{% endif %}</td>
 {% endmacro %}
 
 {% block content %}

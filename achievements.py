@@ -21,7 +21,7 @@ class Achievement:
     id: str
     group: "Group"
     title: str
-    description: str
+    description: str | None  # the rule, unless the title says it all
     glyph: str              # see icons.py
     tier: int | None = None  # index into TIERS, for tiered groups
     label: str | None = None  # short text drawn into the icon
@@ -353,9 +353,9 @@ groups = [
         "Der Startplatz laut DHV-XC.",
         "#e65100",
         [
-            ("schauinsland", "Schauinsland", "Start am Schauinsland.", "gondola", None,
+            ("schauinsland", "Schauinsland", None, "gondola", None,
              lambda f: f.meta['TakeoffWaypointName'] == "Schauinsland"),
-            ("lindenberg", "Lindenberg", "Start am Lindenberg.", "chapel", None,
+            ("lindenberg", "Lindenberg", None, "chapel", None,
              lambda f: f.meta['TakeoffWaypointName'] == "Lindenberg"),
         ],
     ),
@@ -376,7 +376,7 @@ groups = [
         "wochentag", "Wochentage",
         "Der Tag des Fluges.",
         "#00897b",
-        [(str(i+1), WEEKDAY_TITLES[i], f"An einem {WEEKDAYS[i]}.", "calendar", WEEKDAYS[i][:2],
+        [(str(i+1), WEEKDAY_TITLES[i], None, "calendar", WEEKDAYS[i][:2],
           (lambda i: lambda f: f.date.weekday() == i)(i))
          for i in range(7)],
     ),
@@ -384,7 +384,7 @@ groups = [
         "monat", "Monate",
         "Der Monat des Fluges.",
         "#546e7a",
-        [(str(i+1), MONTHS[i], f"Im {MONTHS[i]}.", "calendar", str(i + 1),
+        [(str(i+1), MONTHS[i], None, "calendar", str(i + 1),
           (lambda i: lambda f: f.date.month == i + 1)(i))
          for i in range(12)],
     ),
