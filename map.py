@@ -241,17 +241,32 @@ def read_track(id, spacing):
     points.append((track[-1]['lat'], track[-1]['lon']))
     return [(round(lat, 5), round(lon, 5)) for lat, lon in points]
 
-class HighlightTracks(MacroElement):
-    """Hovering a track brings it to the front and makes it stand out."""
+class TrackStyle(MacroElement):
+    """On top of the solid tracks, the same tracks again as thin dark
+    translucent lines, so that where many tracks are, it gets darker.
+    Drawn here from the solid ones, to not have the tracks twice in the
+    page. Hovering a track brings it to the front and makes it stand out."""
     _template = Template("""
         {% macro script(this, kwargs) %}
-        {{ this._parent.get_name() }}.eachLayer(function(l) {
-            var normal = {weight: l.options.weight, opacity: l.options.opacity};
-            l.on('mouseover', function() { l.setStyle({weight: 4, opacity: 1}); l.bringToFront(); });
-            l.on('mouseout', function() { l.setStyle(normal); });
-        });
+        (function(group) {
+            var tracks = [];
+            group.eachLayer(function(l) { tracks.push(l); });
+            tracks.forEach(function(l) {
+                var normal = {weight: l.options.weight, opacity: l.options.opacity};
+                l.on('mouseover', function() { l.setStyle({weight: 4, opacity: 1}); l.bringToFront(); });
+                l.on('mouseout', function() { l.setStyle(normal); });
+            });
+            tracks.forEach(function(l) {
+                L.polyline(l.getLatLngs(), {color: "#4a0010", weight: 1, opacity: {{ this.opacity }},
+                                            interactive: false}).addTo(group);
+            });
+        })({{ this._parent.get_name() }});
         {% endmacro %}
     """)
+
+    def __init__(self, opacity):
+        super().__init__()
+        self.opacity = opacity
 
 def write_map(outfile, flights, spacing=25, labels=False, sectors=None, fit_places=False, pioneered=(), badges=()):
     print(f"Writing {outfile}")
@@ -265,23 +280,22 @@ def write_map(outfile, flights, spacing=25, labels=False, sectors=None, fit_plac
         flights = []
     add_places(m, labels=labels)
     if flights:
-        # the more tracks, the more translucent, so that where many tracks
-        # are, it gets darker, and single tracks are still visible
+        # solid, so that single tracks are well visible; the dark lines on
+        # top get the more translucent, the more tracks there are
         layer = folium.FeatureGroup(name="Tracks").add_to(m)
-        opacity = min(0.8, max(0.1, 4 / math.sqrt(len(flights))))
-        weight = 2 if len(flights) < 100 else 1.5
+        opacity = round(min(0.3, max(0.06, 2 / math.sqrt(len(flights)))), 2)
         for flight in flights:
             id = flight['IDFlight']
             if not os.path.exists(f"_flights/{id}.igc.gz"):
                 continue
             when = flight['FlightStartTime'][:16]
             when = f"{when[8:10]}.{when[5:7]}.{when[:4]}, {when[11:16]}"
-            folium.PolyLine(read_track(id, spacing), color="crimson", weight=weight, opacity=opacity,
+            folium.PolyLine(read_track(id, spacing), color="crimson", weight=2, opacity=0.7,
                             tooltip=folium.Tooltip(f"{flight['FirstName']} {flight['LastName']}, {when}",
                                                    className="hover-tooltip"),
                             popup=folium.Popup(f'<a href="https://de.dhv-xc.de/flight/{id}" target="_blank">{when} im DHV-XC</a>'),
                             ).add_to(layer)
-        HighlightTracks().add_to(layer)
+        TrackStyle(opacity).add_to(layer)
     add_badges(m, badges)
     folium.LayerControl(collapsed=False).add_to(m)
     # embedded in a page, the map is too small for the layer switcher
