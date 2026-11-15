@@ -4,8 +4,28 @@
 {% block h1 %}Colibri Funcup {{ edition }} – Abzeichen{% endblock %}
 
 {% block style %}
-table.catalog { table-layout: fixed; min-width: 36em; }
-table.catalog td:last-child { white-space: normal; }
+/* each achievement is a box that opens to show who has it */
+.catalog details { border-bottom: 1px solid #eee; }
+.catalog details:nth-child(odd) { background-color: #f6f6f6; }
+.catalog details:target { background-color: #fff3b0; animation: highlight 2.5s ease-out; scroll-margin-top: 30vh; }
+.catalog summary {
+  display: grid; grid-template-columns: 4em 1fr auto 1em; gap: 0 1rem; align-items: center;
+  padding: .6rem 1rem; cursor: pointer; list-style: none;
+}
+.catalog summary::-webkit-details-marker { display: none; }
+.catalog summary:hover { background-color: rgba(0,0,0,.04); }
+.catalog .count { text-align: right; line-height: 1.1; white-space: nowrap; }
+.catalog .count strong { font-size: 2em; }
+.catalog .count .desc { font-size: .85em; }
+.catalog .chevron { color: #999; transition: transform .15s; }
+.catalog details[open] .chevron { transform: rotate(90deg); }
+.catalog .who { padding: 0 1rem .8rem calc(4em + 2rem); }
+.catalog .who p { margin: .3rem 0; }
+@media (max-width: 600px) {
+  .catalog summary { grid-template-columns: 3em 1fr auto 1em; gap: 0 .6rem; padding: .6rem .4rem; }
+  .catalog summary svg.ach.big { width: 2.6em; height: 2.6em; }
+  .catalog .who { padding: 0 .4rem .8rem; }
+}
 {% endblock %}
 
 {% block content %}
@@ -24,29 +44,46 @@ table.catalog td:last-child { white-space: normal; }
 </section>
 {% endif %}
 
-<section>
-<div style="overflow-x:auto">
-<table class="striped catalog">
-<colgroup><col style="width:4.5em"/><col/><col style="width:15em"/></colgroup>
-<tbody>
+{% macro pilot_link(p, a) -%}
+{%- if p.season_flights %}<a href="pilot{{ p.pid }}.html#a-{{ a.id }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif -%}
+{%- endmacro %}
+
+<section class="catalog">
 {% for a in g.achievements %}
 {% set c = catalog[a.id] %}
-<tr id="a-{{ a.id }}">
-<td>{{ icon(a, "big") }}</td>
-<td class="wrap"><strong>{{ a.title }}</strong>{% if a.tier is not none %} <span class="desc">({{ tiers[a.tier] }})</span>{% endif %}{% if a.description %}<br/>
-<span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span>{% endif %}</td>
-<td class="text-right">
+<details id="a-{{ a.id }}">
+<summary>
+<span>{{ icon(a, "big") }}</span>
+<span><strong>{{ a.title }}</strong>{% if a.tier is not none %} <span class="desc">({{ tiers[a.tier] }})</span>{% endif %}{% if a.description %}<br/>
+<span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span>{% endif %}</span>
+<span class="count">
 {%- if c.before or c.new -%}
-{{ c.before }} früher, <strong>{{ c.new }} neu</strong>
+<strong>{{ c.new }}</strong><br/><span class="desc">neu{% if c.before %}, {{ c.before }} früher{% endif %}</span>
 {%- else -%}
 <span class="desc">noch niemand</span>
 {%- endif -%}
-{%- if c.first %}<br/><span class="desc">zuerst:</span> <a href="pilot{{ c.first.pid }}.html#a-{{ a.id }}" style="white-space:nowrap">{{ c.first.name }}</a>{% endif -%}
-</td>
-</tr>
-{% endfor %}
-</tbody></table>
+</span>
+<span class="chevron">▸</span>
+</summary>
+<div class="who">
+{% if c.new_pilots %}<p><span class="desc">Diese Saison:</span>
+{% for p in c.new_pilots %}{{ pilot_link(p, a) }}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
+{% if c.before_pilots %}<p><span class="desc">Früher:</span>
+{% for p in c.before_pilots %}{{ pilot_link(p, a) }}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
+{% if not c.new_pilots and not c.before_pilots %}<p class="desc">Hat noch niemand erflogen.</p>{% endif %}
 </div>
+</details>
+{% endfor %}
 </section>
+
+<script>
+// open the achievement linked to, e.g. from a pilot's page
+function openTarget() {
+  var d = location.hash && document.getElementById(location.hash.slice(1));
+  if (d && d.tagName == "DETAILS") d.open = true;
+}
+openTarget();
+window.addEventListener("hashchange", openTarget);
+</script>
 
 {% endblock %}

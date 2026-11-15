@@ -200,15 +200,17 @@ def turn_stats(pilots):
     return [(label, p, fmt(p)) for (label, p, fmt) in rows if not fmt(p).startswith("-")]
 
 def catalog(all_pilots):
-    """Per achievement: how many pilots have it from earlier seasons, and how many unlocked it this season."""
+    """Per achievement: which pilots have it from earlier seasons, and which unlocked it this season
+    (in the order they did)."""
     stats = {}
     for a in achievements.all_achievements:
-        before = sum(1 for p in all_pilots
-                     if a.id in p.unlocked and not in_season(p.unlocked[a.id]['flight']))
-        new = [p for p in all_pilots
-               if a.id in p.unlocked and in_season(p.unlocked[a.id]['flight'])]
-        first = min(new, key=lambda p: p.unlocked[a.id]['flight'].start, default=None)
-        stats[a.id] = {'before': before, 'new': len(new), 'first': first}
+        have = [p for p in all_pilots if a.id in p.unlocked]
+        new = sorted((p for p in have if in_season(p.unlocked[a.id]['flight'])),
+                     key=lambda p: p.unlocked[a.id]['flight'].start)
+        before = sorted((p for p in have if not in_season(p.unlocked[a.id]['flight'])),
+                        key=lambda p: p.name)
+        stats[a.id] = {'before': len(before), 'new': len(new), 'first': new[0] if new else None,
+                       'new_pilots': new, 'before_pilots': before}
     return stats
 
 
