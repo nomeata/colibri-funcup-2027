@@ -34,9 +34,9 @@
 <small>{% if c.before %}({{ c.before }}) {% endif %}<span class="chevron">▸</span></small></span>
 </summary>
 <div class="who">
-{% if c.new_pilots %}<p><span class="desc">Diese Saison ({{ c.new }}):</span>
+{% if c.new_pilots %}<p><span class="label">Diese Saison ({{ c.new }})</span>
 {% for p in c.new_pilots %}{{ pilot_link(p, a) }}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
-{% if c.before_pilots %}<p><span class="desc">Früher ({{ c.before }}):</span>
+{% if c.before_pilots %}<p><span class="label">Früher ({{ c.before }})</span>
 {% for p in c.before_pilots %}{{ pilot_link(p, a) }}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
 {% if not c.new_pilots and not c.before_pilots %}<p class="desc">Hat noch niemand erflogen.</p>{% endif %}
 </div>

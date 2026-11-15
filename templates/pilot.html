@@ -21,7 +21,7 @@
 {% endset %}
 {% if u.later %}
 <details id="a-{{ a.id }}"><summary>{{ head }}</summary>
-<div class="who"><p><span class="desc">Danach:</span>
+<div class="who"><p><span class="label">Danach ({{ u.later|length }})</span>
 {% for f, detail in u.later %}{{ flight_link(f) }}{% if detail %} <span class="desc">({{ detail }})</span>{% endif %}{{ ", " if not loop.last }}{% endfor %}</p></div>
 </details>
 {% else %}
