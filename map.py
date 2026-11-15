@@ -106,6 +106,9 @@ def add_badges(m, pins):
         return
     # the icons refer to the sprite
     m.get_root().html.add_child(folium.Element(str(icons.sprite())))
+    # on touch screens, a tap would show both the tooltip and the popup
+    m.get_root().header.add_child(folium.Element(
+        '<style>@media (hover: none) { .badge-tooltip { display: none; } }</style>'))
     cluster = MarkerCluster(name="Abzeichen", icon_create_function=CLUSTER_ICON,
                             options={'maxClusterRadius': 40, 'showCoverageOnHover': False}).add_to(m)
     size = 22
@@ -123,7 +126,7 @@ def add_badges(m, pins):
         folium.Marker(
             location=location,
             icon=folium.DivIcon(html=html, icon_size=(w, h), icon_anchor=(w // 2, h // 2), class_name="badges"),
-            tooltip=f"{when}: " + ", ".join(a.title for a in achs),
+            tooltip=folium.Tooltip(f"{when}: " + ", ".join(a.title for a in achs), className="badge-tooltip"),
             popup=folium.Popup(popup, max_width=300),
             badges=len(achs),
         ).add_to(cluster)
