@@ -161,6 +161,11 @@ def analyze(track):
             p.id: int(distances(p.lat, p.lon, lat, lon).min())
             for p in places.places
         },
+        # when (seconds after takeoff) the flight came closest to each place
+        'place_time': {
+            p.id: int(t[distances(p.lat, p.lon, lat, lon).argmin()] - t[0])
+            for p in places.places
+        },
         'circles': circles,
         'sektoren': sektoren.sectors_of_track(lat, lon),
         'extrema': extrema,

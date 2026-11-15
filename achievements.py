@@ -372,7 +372,9 @@ groups = [
         [3, 5, 7, 9, 12],
         ["Dreierlei", "Sightseeing", "Rundreise", "Grand Tour", "Tour de Breisgau"],
         lambda t: f"Mindestens {t} der Orte erreichen.",
-        lambda f: fmt_list([p.name for p in places if f.reached(p)]),
+        # in the order they were visited
+        lambda f: fmt_list([p.name for p in sorted(places, key=lambda p: f.a['place_time'][p.id])
+                            if f.reached(p)]),
     ),
     SimpleGroup(
         "kreise", "Kreise",
