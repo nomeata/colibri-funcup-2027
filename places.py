@@ -6,7 +6,10 @@
 # changed without re-analysing all flights. Adding a place or moving it
 # triggers a re-analysis.
 
+import math
 from dataclasses import dataclass
+
+import config
 
 @dataclass(frozen=True)
 class Place:
@@ -45,6 +48,10 @@ places = [
     Place("vicky", "Vickys Gaststätte", 47.97915, 7.81872, 150),
 ]
 
+# listed from near to far, as seen from the takeoff at the Schauinsland
+places.sort(key=lambda p: math.hypot(p.lat - config.SCHAUI[0],
+                                     (p.lon - config.SCHAUI[1]) * math.cos(math.radians(p.lat))))
+
 def fingerprint():
     # only what the analysis depends on
-    return [(p.id, p.lat, p.lon) for p in places]
+    return sorted((p.id, p.lat, p.lon) for p in places)
