@@ -56,11 +56,11 @@ GLYPHS = {
     "place-feldberg": '<path d="M4 25.5c4-7 8-10 12-10s8 3 12 10"/><path d="M14.5 15.7V7.5h3v8.2M14 7.5h4"/>',
     "place-belchen": '<path d="M4 25.5c5-2 6-12.5 12-12.5s7 10.5 12 12.5"/><path d="M16 13V7m-2.2 2.2h4.4"/>',
     "place-blauen": '<path d="M4 25.5 12.5 15l3.5 3.5 3-3 9 10"/><path d="M19 15.5V5.5m-2.5 10 2.5-10 2.5 10m-4-4.5h3"/>',
-    "place-schoenberg": '<path d="M4 25.5c3-6.5 7-9.5 12-9.5s9 3 12 9.5"/><path d="M16 16v-3"/><circle cx="16" cy="9.5" r="3.2"/>',
     "place-schneeburg": '<path d="M9.5 26V10.5l2.5 2 2.5-3 2.5 3 2-2.5 1.5 1.5 2-1.5V26z"/><path d="M14 26v-4a2 2 0 0 1 4 0v4M14 15.5h1"/>',
     "place-notschrei": '<path d="M3.5 20c3-6.5 5.5-9 8.5-9s3 5 4 5 1-5 4-5 5.5 2.5 8.5 9"/><path d="m11.5 27 3-7m6 7-3-7"/>',
     "place-horben": '<path d="M5 26v-8.5l5-5 5 5V26M15 26v-6.5l6-5.5 6 5.5V26M4 26h24"/><path d="M8.5 26v-4h3v4"/>',
-    "place-luisenhoehe": '<path d="M24 22.75A10.5 10.5 0 1 1 24 9.25L20.2 12.46A5.5 5.5 0 1 0 20.2 19.54z" fill="currentColor" fill-opacity=".3"/>',
+    # the hotel from above (its outline in OpenStreetMap)
+    "place-luisenhoehe": '<path d="M14 5.5C12.5 11 7.4 15 7.4 21c0 3.6 2.4 5.4 5.4 5.4 4 0 8.5-2.2 12.4-5.2l-3-4.4c-3.3 2.4-6.5 4-8.4 4-1 0-1.4-.6-1.4-1.3 0-.8.4-1.6 1.2-2.6 2-2.6 4.6-6.3 5.6-10.6z" fill="currentColor"/>',
     "place-dreisamstadion": '<ellipse cx="16" cy="16.5" rx="12" ry="8"/><rect x="10" y="12.5" width="12" height="8" rx="1"/><path d="M16 12.5v8"/>',
     "place-stpeter": '<path d="M6.5 26V15h4v11m11 0V15h4v11M10.5 26v-7l5.5-4 5.5 4v7M4.5 26h23"/><path d="M8.5 15c-2-1.5-1.8-3.8 0-5.5 1.8 1.7 2 4 0 5.5zm15 0c-2-1.5-1.8-3.8 0-5.5 1.8 1.7 2 4 0 5.5zM8.5 9.5V7m15 2.5V7"/>',
     "place-stmaergen": '<path d="M9.5 26c0-5 1.5-9 4.5-12.5L13 8l3.5 3c4.5.5 8 3.5 9 7.5l-2.5 2-4-2c-1.5 2.5-1.5 5 0 7.5"/><circle cx="19" cy="14.5" r=".6" fill="currentColor"/>',
