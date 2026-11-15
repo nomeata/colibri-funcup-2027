@@ -74,6 +74,7 @@ GLYPHS = {
     "place-titisee": '<path d="M16 21V3.5"/><path d="M16 4.5 25 19.5h-9zm-1.5 3L8 19.5h6.5z" fill="currentColor" fill-opacity=".3"/><path d="M6 21.5h20l-3 3.5H9z" fill="currentColor"/><path d="M3.5 28.5c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0 4 1.5 6 0" stroke-width="2"/>',
     "place-schluchsee": '<path d="M6.5 14c0-5.2 4.2-9 9.5-9s9.5 3.8 9.5 9c-1.6-1.3-3.2-1.3-4.8 0-1.6-1.3-3.2-1.3-4.7 0-1.5-1.3-3.1-1.3-4.7 0-1.6-1.3-3.2-1.3-4.8 0z" fill="currentColor" fill-opacity=".3"/><path d="M16 14v10M10 24h12"/><path d="M3.5 28c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0 4 1.5 6 0" stroke-width="2"/>',
     "place-eduardshoehe": '<path d="M16 4v23M10.5 27h11"/><path d="M16 7h8.5l2.5 2.5-2.5 2.5H16zm0 7H7.5L5 16.5 7.5 19H16z" fill="currentColor" fill-opacity=".3"/>',
+    "place-taubenkopf": '<path d="M7.5 27c0-6.5 2.5-10.5 6.5-13A5.3 5.3 0 1 1 21.5 11c-.5 3 0 5 2.5 8 2 2.5 2.5 5 2.5 8z" fill="currentColor" fill-opacity=".3"/><path d="m21.6 8.5 4.9 1.4-4.6 1.6" fill="currentColor"/><path d="M18 8.2h.01" stroke-width="3.2"/><path d="M13 17.5c3 1.8 7 1.8 10 0" stroke-width="2"/>',
     "place-kandel": '<path d="M4.5 25.5 16 12l11.5 13.5"/><path d="M16 12V4.5m-2.5 2.5h5"/>',
 }
 
