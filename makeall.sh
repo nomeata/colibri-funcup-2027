@@ -9,3 +9,4 @@ set -e
 
 ./map.py
 ./website.py
+./check-links.py

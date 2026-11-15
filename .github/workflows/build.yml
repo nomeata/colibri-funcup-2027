@@ -82,6 +82,7 @@ jobs:
 
     - run: ./map.py
     - run: ./website.py
+    - run: ./check-links.py
 
     - name: Setup Pages
       uses: actions/configure-pages@v5
