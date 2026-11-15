@@ -37,7 +37,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <table class="striped">
 <tbody>
 {% for a, u in p.this_season %}
-<tr><td>{{ icon(a, "big") }}</td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
+<tr id="a-{{ a.id }}"><td>{{ icon(a, "big") }}</td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
 {% endfor %}
 </tbody></table>
 {% else %}
@@ -51,7 +51,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <table class="striped">
 <tbody>
 {% for a, u in p.earlier %}
-<tr><td>{{ icon(a, "big") }}</td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
+<tr id="a-{{ a.id }}"><td>{{ icon(a, "big") }}</td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
 {% endfor %}
 </tbody></table>
 {% else %}

@@ -37,6 +37,12 @@ svg.ach.locked { filter: grayscale(1); opacity: 0.35; }
 .tabs-css .tabs-css > label { padding: .35rem 1.2rem; font-size: .9em; margin-bottom: 1rem; }
 
 .strip { white-space: normal; line-height: 1.6; }
+.strip a { text-decoration: none; }
+
+/* an achievement linked to from the ranking */
+tr:target td { background-color: #fff3b0 !important; animation: highlight 2.5s ease-out; }
+tr:target { scroll-margin-top: 30vh; }
+@keyframes highlight { from { background-color: #ffd54f; } }
 .desc { color: #666; white-space: normal; }
 td.wrap { white-space: normal; }
 {% block style %}{% endblock %}
