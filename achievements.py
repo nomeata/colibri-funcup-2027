@@ -226,9 +226,6 @@ def fmt_km(km):
 
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
           "August", "September", "Oktober", "November", "Dezember"]
-WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
-WEEKDAY_TITLES = ["Montagsflieger", "Dienstagsflug", "Mittwochsflug", "Donnerstagsflug",
-                  "Freitagsflug", "Samstagsflug", "Sonntagsflug"]
 
 def task_group(id, name, kind, color, glyph, thresholds, titles, what):
     # what comes with its article
@@ -416,14 +413,6 @@ groups = [
             ("abend", "Nachteule", "Start ab 18 Uhr.", "moon", None,
              lambda f: f.start.hour >= 18),
         ],
-    ),
-    SimpleGroup(
-        "wochentag", "Wochentage",
-        "Der Tag des Fluges.",
-        "#00897b",
-        [(str(i+1), WEEKDAY_TITLES[i], None, "calendar", WEEKDAYS[i][:2],
-          (lambda i: lambda f: f.date.weekday() == i)(i))
-         for i in range(7)],
     ),
     SimpleGroup(
         "monat", "Monate",
