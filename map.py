@@ -16,7 +16,9 @@ import os
 import sys
 
 import folium
+from branca.element import MacroElement
 from folium.plugins import MarkerCluster
+from jinja2 import Template
 from markupsafe import escape
 
 import achievements
@@ -100,6 +102,14 @@ function(cluster) {
 }
 """
 
+class Spiderfy(MacroElement):
+    """Clicking a cluster fans out its pins in place, instead of zooming in."""
+    _template = Template("""
+        {% macro script(this, kwargs) %}
+        {{ this._parent.get_name() }}.on('clusterclick', function(e) { e.layer.spiderfy(); });
+        {% endmacro %}
+    """)
+
 def add_badges(m, pins):
     """Achievement pins on the map: (location, flight, [achievements], pid)"""
     if not pins:
@@ -110,7 +120,9 @@ def add_badges(m, pins):
     m.get_root().header.add_child(folium.Element(
         '<style>@media (hover: none) { .badge-tooltip { display: none; } }</style>'))
     cluster = MarkerCluster(name="Abzeichen", icon_create_function=CLUSTER_ICON,
-                            options={'maxClusterRadius': 40, 'showCoverageOnHover': False}).add_to(m)
+                            options={'maxClusterRadius': 40, 'showCoverageOnHover': False,
+                                     'zoomToBoundsOnClick': False}).add_to(m)
+    Spiderfy().add_to(cluster)
     size = 22
     for location, f, achs, pid in pins:
         cols = min(len(achs), 4)
