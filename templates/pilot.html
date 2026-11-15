@@ -2,15 +2,31 @@
 {% block title %}Colibri Funcup {{ edition }} – {{ p.name }}{% endblock %}
 {% block h1 %}Colibri Funcup {{ edition }} – {{ p.name }}{% endblock %}
 
-{% macro first_flight(u) %}
-<a href="https://de.dhv-xc.de/flight/{{ u.flight.id }}" title="Flug im DHV-XC">{{ u.flight.date|date(true) }}, {{ u.flight.start.strftime("%H:%M") }}&nbsp;<img src="static/dhv-xc.png" alt="DHV-XC" style="height:1em; vertical-align:middle"/></a>
-{%- if u.detail %}<br/><span class="desc">{{ u.detail }}</span>{% endif %}
-{%- if u.more %}<br/><span class="desc" style="white-space:nowrap" title="So oft wurde das Abzeichen danach noch erflogen">(+ {{ u.more }} mal)</span>{% endif %}
+{% macro flight_link(f) -%}
+<a href="https://de.dhv-xc.de/flight/{{ f.id }}" title="Flug im DHV-XC" style="white-space:nowrap">{{ f.date|date(true) }}, {{ f.start.strftime("%H:%M") }}&nbsp;<img src="static/dhv-xc.png" alt="DHV-XC" style="height:1em; vertical-align:middle"/></a>
+{%- endmacro %}
+
+{% macro achievement_head(a, locked=false) %}
+<span><a href="{{ achievement_url(a) }}">{{ icon(a, "big locked" if locked else "big") }}</a></span>
+<span><a href="{{ achievement_url(a) }}" title="Zum Abzeichen in der Übersicht"><strong>{{ a.title }}</strong></a>{% if a.description %}<br/>
+<span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span>{% endif %}
+{{- caller() }}</span>
 {% endmacro %}
 
-{% macro achievement_cell(a) %}
-<td class="wrap"><a href="{{ achievement_url(a) }}" title="Zum Abzeichen in der Übersicht"><strong>{{ a.title }}</strong></a>{% if a.description %}<br/>
-<span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span>{% endif %}</td>
+{# An earned achievement, with the first flight; opens to the later flights that earned it, if any #}
+{% macro earned(a, u) %}
+{% set head %}
+{% call achievement_head(a) %}<br/>{{ flight_link(u.flight) }}{% if u.detail %} <span class="desc">· {{ u.detail }}</span>{% endif %}{% endcall %}
+<span class="count">{% if u.later %}<strong title="So oft erflogen">{{ 1 + u.later|length }}</strong><small><span class="chevron">▸</span></small>{% endif %}</span>
+{% endset %}
+{% if u.later %}
+<details id="a-{{ a.id }}"><summary>{{ head }}</summary>
+<div class="who"><p><span class="desc">Danach:</span>
+{% for f, detail in u.later %}{{ flight_link(f) }}{% if detail %} <span class="desc">({{ detail }})</span>{% endif %}{{ ", " if not loop.last }}{% endfor %}</p></div>
+</details>
+{% else %}
+<div class="box" id="a-{{ a.id }}">{{ head }}</div>
+{% endif %}
 {% endmacro %}
 
 {% block content %}
@@ -39,12 +55,9 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <input type="radio" id="tab-season" name="ach" checked/><label for="tab-season">Diese Saison ({{ p.this_season|length }})</label>
 <div class="panel">
 {% if p.this_season %}
-<table class="striped">
-<tbody>
-{% for a, u in p.this_season %}
-<tr id="a-{{ a.id }}"><td><a href="{{ achievement_url(a) }}">{{ icon(a, "big") }}</a></td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
-{% endfor %}
-</tbody></table>
+<div class="catalog">
+{% for a, u in p.this_season %}{{ earned(a, u) }}{% endfor %}
+</div>
 {% else %}
 <p class="text-center">Noch keine neuen Abzeichen in dieser Saison.</p>
 {% endif %}
@@ -53,12 +66,9 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <input type="radio" id="tab-earlier" name="ach"/><label for="tab-earlier" title="Abzeichen aus früheren Saisons, sie zählen dieses Jahr nicht">Früher ({{ p.earlier|length }})</label>
 <div class="panel">
 {% if p.earlier %}
-<table class="striped">
-<tbody>
-{% for a, u in p.earlier %}
-<tr id="a-{{ a.id }}"><td><a href="{{ achievement_url(a) }}">{{ icon(a, "big") }}</a></td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
-{% endfor %}
-</tbody></table>
+<div class="catalog">
+{% for a, u in p.earlier %}{{ earned(a, u) }}{% endfor %}
+</div>
 {% else %}
 <p class="text-center">Keine Abzeichen aus früheren Saisons.</p>
 {% endif %}
@@ -66,16 +76,15 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 
 <input type="radio" id="tab-open" name="ach"/><label for="tab-open">Noch offen ({{ p.open|length }})</label>
 <div class="panel">
-<table class="striped">
-<tbody>
+<div class="catalog">
 {% for a in p.open %}
-<tr><td><a href="{{ achievement_url(a) }}">{{ icon(a, "big locked") }}</a></td>{{ achievement_cell(a) }}
-<td class="text-right desc">
-{%- set c = catalog[a.id] -%}
-{%- if c.before + c.new == 0 %}noch niemand{% else %}{{ c.before + c.new }} Pilot{{ "en" if c.before + c.new > 1 }}{% endif -%}
-</td></tr>
+{% set c = catalog[a.id] %}
+<div class="box">
+{% call achievement_head(a, true) %}{% endcall %}
+<span class="count" title="{{ c.new }} diese Saison neu, {{ c.before }} früher"><strong>{{ c.new }}</strong><small>({{ c.before }})</small></span>
+</div>
 {% endfor %}
-</tbody></table>
+</div>
 </div>
 </div>
 </div>

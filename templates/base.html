@@ -68,6 +68,30 @@ section.map a.fullscreen:hover { background: #f4f4f4; }
   section.map { margin-left: calc(-1 * var(--grid-gutter) / 2); margin-right: calc(-1 * var(--grid-gutter) / 2); }
   section.map iframe { border-left: none !important; border-right: none !important; }
 }
+/* achievements as boxes, which can open to show more (who has it, with which flights) */
+.catalog > * { border-bottom: 1px solid #eee; }
+.catalog > :nth-child(odd) { background-color: #f6f6f6; }
+.catalog details:target, .catalog .box:target { scroll-margin-top: 30vh; }
+.catalog details:target > summary, .catalog .box:target { background-color: #fff3b0; animation: highlight 2.5s ease-out; }
+.catalog summary, .catalog .box {
+  display: grid; grid-template-columns: 4em 1fr 3.5em; gap: 0 1rem; align-items: center;
+  padding: .6rem 1rem; cursor: pointer; list-style: none;
+}
+.catalog summary::-webkit-details-marker { display: none; }
+.catalog summary:hover { background-color: rgba(0,0,0,.04); }
+.catalog .count { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.catalog .count strong { font-size: 2em; }
+.catalog .count small { color: #888; white-space: nowrap; }
+.catalog .chevron { display: inline-block; transition: transform .15s; }
+.catalog details[open] .chevron { transform: rotate(90deg); }
+.catalog .who { padding: 0 1rem .8rem calc(4em + 2rem); }
+.catalog .who p { margin: .3rem 0; }
+@media (max-width: 600px) {
+  .catalog summary, .catalog .box { grid-template-columns: 3em 1fr 3em; gap: 0 .6rem; padding: .6rem .4rem; }
+  .catalog svg.ach.big { width: 2.6em; height: 2.6em; }
+  .catalog .who { padding: 0 .4rem .8rem calc(3em + 1rem); }
+}
+.catalog .box { cursor: auto; }
 {% block style %}{% endblock %}
 </style>
 </head>

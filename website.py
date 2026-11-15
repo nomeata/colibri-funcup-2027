@@ -121,8 +121,8 @@ class Pilot:
         self.seasons = len({f.date.year for f in flights})
 
         # Go through the pilot's flights in order, and note when each
-        # achievement was earned first, and how often after that.
-        self.unlocked = {}  # achievement id -> {'flight', 'more', 'detail'}
+        # achievement was earned first, and with which flights after that.
+        self.unlocked = {}  # achievement id -> {'flight', 'detail', 'later': [(flight, detail)]}
         self.rows = []
         self.sektoren = set()  # this season
         for f in flights:
@@ -130,9 +130,9 @@ class Pilot:
             new = set()
             for a in earned:
                 if a.id in self.unlocked:
-                    self.unlocked[a.id]['more'] += 1
+                    self.unlocked[a.id]['later'].append((f, a.detail and a.detail(f)))
                 else:
-                    self.unlocked[a.id] = {'flight': f, 'more': 0, 'detail': a.detail and a.detail(f)}
+                    self.unlocked[a.id] = {'flight': f, 'detail': a.detail and a.detail(f), 'later': []}
                     new.add(a.id)
             if in_season(f):
                 new_sectors = set(f.sektoren) - self.sektoren
