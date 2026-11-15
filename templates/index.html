@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% macro ranking(ranked) %}
+{% macro ranking(ranked, show_seasons=false) %}
 {% if ranked %}
 <div style="overflow-x:auto">
 <table class="striped">
@@ -8,6 +8,7 @@
 <tr>
 <th>№</th>
 <th></th>
+{% if show_seasons %}<th class="text-right" title="Saisons mit Flügen, in den letzten {{ config.HISTORY_YEARS }} Jahren">Saisons</th>{% endif %}
 <th class="text-right">Abzeichen</th>
 <th></th>
 </tr>
@@ -17,6 +18,7 @@
 <tr>
 <td>{{ r }}</td>
 <td><a href="pilot{{ p.pid }}.html">{{ p.name }}</a></td>
+{% if show_seasons %}<td class="text-right">{{ p.seasons }}</td>{% endif %}
 <td class="text-right"><strong>{{ p.score }}</strong></td>
 <td class="strip">
 {%- for a, u in p.this_season -%}
@@ -54,8 +56,8 @@
 </div>
 <input type="radio" id="tab-old" name="ranking"/><label for="tab-old">Alte Hasen ({{ others|length }})</label>
 <div class="panel">
-<p class="text-center desc">Alle anderen.</p>
-{{ ranking(others) }}
+<p class="text-center desc">Alle anderen. Dabei steht, in wie vielen der letzten {{ config.HISTORY_YEARS }} Saisons sie geflogen sind.</p>
+{{ ranking(others, true) }}
 </div>
 <input type="radio" id="tab-stats" name="ranking"/><label for="tab-stats">Statistiken</label>
 <div class="panel">

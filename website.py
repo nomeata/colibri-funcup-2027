@@ -107,6 +107,8 @@ class Pilot:
         self.name = f"{flights[0].meta['FirstName']} {flights[0].meta['LastName']}"
         self.season_flights = [f for f in flights if in_season(f)]
         self.newcomer = len(self.season_flights) > config.NEWCOMER_SHARE * len(flights)
+        # within the history window
+        self.seasons = len({f.date.year for f in flights})
 
         # Go through the pilot's flights in order, and note when each
         # achievement was earned first, and how often after that.
