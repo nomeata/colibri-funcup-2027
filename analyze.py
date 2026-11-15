@@ -21,13 +21,14 @@ import numpy as np
 import igc
 import kreise
 import places
+import sektoren
 import terrain
 
 # Hysteresis (meters) of the stored altitude turning points. Coarser
 # turning points (thermals, low saves) are derived from these.
 ZIGZAG_HYSTERESIS = 20
 
-ANALYSIS_FILES = ["analyze.py", "igc.py", "kreise.py", "terrain.py"]
+ANALYSIS_FILES = ["analyze.py", "igc.py", "kreise.py", "terrain.py", "sektoren.py"]
 
 def fingerprint():
     h = hashlib.sha256()
@@ -114,6 +115,13 @@ def analyze(track):
             offset = 0.0
         agl = alt - offset - ground
 
+    # Circles: time (s since start), direction (+1 left, -1 right), height above ground
+    index = {int(tt): i for i, tt in enumerate(t)}
+    circles = []
+    for (tt, d) in turns['events']:
+        h = agl[index[tt]]
+        circles.append([int(tt - t[0]), d, None if np.isnan(h) else int(round(h))])
+
     # Altitude turning points: time (s since start), altitude, height above ground
     zz = zigzag(alt.tolist(), ZIGZAG_HYSTERESIS)
     extrema = [[int(t[i] - t[0]), int(alt[i]),
@@ -133,6 +141,8 @@ def analyze(track):
             p.id: int(distances(p.lat, p.lon, lat, lon).min())
             for p in places.places
         },
+        'circles': circles,
+        'sektoren': sektoren.sectors_of_track(lat, lon),
         'extrema': extrema,
     }
 

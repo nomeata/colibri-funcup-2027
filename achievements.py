@@ -81,6 +81,8 @@ class Flight:
         # DHV reports local time
         self.start = datetime.datetime.fromisoformat(meta['FlightStartTime'])
         self.date = self.start.date()
+        # set by prepare()
+        self.pioneer_sectors = []
 
     @property
     def duration(self):
@@ -137,8 +139,13 @@ class Flight:
         return len(troughs)
 
     @property
+    def sektoren(self):
+        return self.a['sektoren'] if self.a else []
+
+    @property
     def is_hike(self):
-        return any(str(c['FKAuthor']) == self.pid and hike_re.search(c['CommentText'])
+        # At the Lindenberg, every flight is a hike
+        return self.meta['TakeoffWaypointName'] == "Schauinsland" and any(str(c['FKAuthor']) == self.pid and hike_re.search(c['CommentText'])
                    for c in self.comments)
 
     @property
@@ -261,7 +268,7 @@ groups = [
         "Was sonst noch auffällt.",
         "#37474f",
         [
-            ("lowsave", "Aus dem Keller",
+            ("lowsave", "Low Save",
              "Ein Low Save: Nach mindestens 500 m Höhenverlust weniger als 100 m über Grund, "
              "und danach wieder mindestens 500 m steigen.", "lowsave", None,
              lambda f: f.low_saves() > 0),
@@ -270,10 +277,13 @@ groups = [
             ("spiraler", "Spiraler", "Mindestens 5 m/s Sinken (laut DHV-XC).", "spiral", None,
              lambda f: (f.meta['MinClimb'] or 0) <= -5),
             ("gleiter", "Langer Gleiter",
-             "Mindestens 30 Minuten fliegen, ohne jemals höher als der Startplatz zu kommen.", "glider", None,
-             lambda f: f.duration >= 30*60 and f.max_alt <= f.meta['TakeoffAltitude'] + 10),
+             "Mindestens 15 Minuten fliegen, ohne einen einzigen Kreis.", "glider", None,
+             lambda f: f.duration >= 15*60 and f.a is not None and sum(f.turns) == 0),
+            ("pionier", "Pionier",
+             "Als erster Pilot des Jahres in einen Sektor fliegen (siehe Karte auf der Startseite).", "flag", None,
+             lambda f: bool(f.pioneer_sectors)),
             ("hike", "Hike & Fly",
-             "Im eigenen Kommentar zum Flug steht „hike“.", "hike", None,
+             "Start am Schauinsland, und im eigenen Kommentar zum Flug steht „hike“.", "hike", None,
              lambda f: f.is_hike),
             ("fotos", "Fotograf", "Ein Flug mit Fotos im DHV-XC.", "camera", None,
              lambda f: f.has_photos),
@@ -323,6 +333,17 @@ groups = [
 
 all_achievements = [a for g in groups for a in g.achievements]
 by_id = {a.id: a for a in all_achievements}
+
+def prepare(flights):
+    """
+    Achievements that depend on other flights: who was first in a sector,
+    per calendar year. Expects the flights sorted by start time.
+    """
+    seen = {}
+    for f in flights:
+        year_seen = seen.setdefault(f.date.year, set())
+        f.pioneer_sectors = [s for s in f.sektoren if s not in year_seen]
+        year_seen.update(f.sektoren)
 
 def evaluate(flight):
     """The achievements earned by this flight."""

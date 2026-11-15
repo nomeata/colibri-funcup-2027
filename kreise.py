@@ -8,8 +8,11 @@ def turns(track):
     left_angle = 0
     right_angle = 0
 
+    # (time, +1 for left or -1 for right) of each completed circle
+    events = []
+
     if len(track) < 3:
-        return {'left_turns': 0, 'right_turns': 0}
+        return {'left_turns': 0, 'right_turns': 0, 'events': events}
 
     points = track[:1]
     for p in track[1:]:
@@ -39,10 +42,12 @@ def turns(track):
 
         if dir - min_dir > 2*math.pi:
             left_turns += 1
+            events.append((points[i]['time'], 1))
             dir     -= 2*math.pi
             max_dir = dir
         elif max_dir - dir > 2*math.pi:
             right_turns += 1
+            events.append((points[i]['time'], -1))
             dir     += 2*math.pi
             min_dir = dir
 
@@ -54,4 +59,4 @@ def turns(track):
 
         #print(dir/(2*math.pi))
 
-    return {'left_turns': left_turns, 'right_turns': right_turns}
+    return {'left_turns': left_turns, 'right_turns': right_turns, 'events': events}

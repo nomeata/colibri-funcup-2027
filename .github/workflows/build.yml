@@ -55,7 +55,7 @@ jobs:
     - name: Fetch analysis cache
       uses: actions/cache@v4
       with:
-        key:  analysis-${{hashFiles('analyze.py', 'igc.py', 'kreise.py', 'terrain.py', 'places.py')}}-${{hashFiles('_tmp/flights.json')}}
+        key:  analysis-${{hashFiles('analyze.py', 'igc.py', 'kreise.py', 'terrain.py', 'sektoren.py', 'places.py')}}-${{hashFiles('_tmp/flights.json')}}
         restore-keys:  analysis-
         path: _stats
     - run: ./analyze.py
@@ -63,7 +63,7 @@ jobs:
       uses: actions/cache/save@v4
       if: always()
       with:
-        key:  analysis-${{hashFiles('analyze.py', 'igc.py', 'kreise.py', 'terrain.py', 'places.py')}}-${{hashFiles('_tmp/flights.json')}}
+        key:  analysis-${{hashFiles('analyze.py', 'igc.py', 'kreise.py', 'terrain.py', 'sektoren.py', 'places.py')}}-${{hashFiles('_tmp/flights.json')}}
         path: _stats
 
     - run: ./map.py

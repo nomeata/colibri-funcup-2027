@@ -4,8 +4,8 @@ import datetime
 import os
 
 # The season being scored. Can be overridden to look at past seasons, e.g.
-#   FUNCUP_SEASON=2026 ./website.py
-SEASON = int(os.environ.get("FUNCUP_SEASON", "2027"))
+#   FUNCUP_SEASON=2027 ./website.py
+SEASON = int(os.environ.get("FUNCUP_SEASON", "2026"))
 
 # How many years (including the current season) count as a pilot's
 # “lifetime”.

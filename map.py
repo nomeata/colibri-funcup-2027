@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 
 # Writes the maps:
-#   _out/map.html        the places of the place achievements
+#   _out/map.html        the sectors reached this season, and the places
 #   _out/map_all.html    all tracks of the season
-#   _out/map<pid>.html   the tracks of one pilot in this season
+#   _out/map<pid>.html   the tracks and sectors of one pilot in this season
 #
 # Pass pilot ids (or "map", "all") as arguments to write only these.
 
 import gzip
 import json
+import math
 import os
 import sys
 
@@ -16,7 +17,10 @@ import folium
 
 import config
 import igc
+import sektoren
 from places import places
+
+SECTORS = sektoren.geojson()
 
 def base_map():
     m = folium.Map(location=config.SCHAUI, zoom_start=11, max_zoom=19, tiles=None)
@@ -46,14 +50,65 @@ def add_places(m, labels=False):
                     icon_size=(0, 0)),
             ).add_to(layer)
 
+def sectors_of(flights):
+    seen = set()
+    for f in flights:
+        try:
+            with open(f"_stats/{f['IDFlight']}.json") as fh:
+                a = json.load(fh)['analysis']
+        except FileNotFoundError:
+            continue
+        if a:
+            seen.update(a['sektoren'])
+    return seen
+
+def add_own_sectors(m, seen):
+    layer = folium.FeatureGroup(name="Sektoren").add_to(m)
+    folium.GeoJson(
+        data={**SECTORS, "features": [f for f in SECTORS["features"] if f["id"] in seen]},
+        style_function=lambda feature: {'weight': 2, 'color': '#3388ff', 'fillOpacity': 0.15},
+        tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False),
+    ).add_to(layer)
+
+def blues(x):
+    # from light to dark blue, for x in [0,1]
+    light, dark = (222, 235, 247), (8, 69, 148)
+    return '#%02x%02x%02x' % tuple(round(l + (d - l) * x) for l, d in zip(light, dark))
+
+def add_sector_heatmap(m, flights):
+    pilots = {}
+    for f in flights:
+        for s in sectors_of([f]):
+            pilots.setdefault(s, set()).add(f['FKPilot'])
+    most = max((len(p) for p in pilots.values()), default=1)
+    layer = folium.FeatureGroup(name="Sektoren").add_to(m)
+    features = []
+    for f in SECTORS["features"]:
+        n = len(pilots.get(f["id"], ()))
+        features.append({**f, "properties": {"name": f"{f['id']}: {n} Pilot{'en' if n != 1 else ''}", "n": n}})
+    folium.GeoJson(
+        data={**SECTORS, "features": features},
+        style_function=lambda feature: (
+            {'weight': 1, 'color': '#08519c', 'fillColor': blues(math.sqrt(feature['properties']['n'] / most)),
+             'fillOpacity': 0.6}
+            if feature['properties']['n'] else
+            {'weight': 0.5, 'color': '#888', 'fill': False}),
+        tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False),
+    ).add_to(layer)
+
 def read_track(id, step=1):
     with gzip.open(f'_flights/{id}.igc.gz') as f:
         track = igc.parse(f)
     return [(round(p['lat'], 5), round(p['lon'], 5)) for p in track[::step]]
 
-def write_map(outfile, flights, step=1, labels=False):
+def write_map(outfile, flights, step=1, labels=False, sectors=None):
     print(f"Writing {outfile}")
     m = base_map()
+    if sectors == "own":
+        add_own_sectors(m, sectors_of(flights))
+    elif sectors == "heatmap":
+        add_sector_heatmap(m, flights)
+        flights = []
     add_places(m, labels=labels)
     if flights:
         layer = folium.FeatureGroup(name="Tracks").add_to(m)
@@ -62,7 +117,7 @@ def write_map(outfile, flights, step=1, labels=False):
                 continue
             folium.PolyLine(read_track(flight['IDFlight'], step), color="crimson", weight=2,
                             opacity=0.7).add_to(layer)
-        folium.LayerControl(collapsed=False).add_to(m)
+    folium.LayerControl(collapsed=False).add_to(m)
     m.save(outfile)
 
 def main():
@@ -77,9 +132,9 @@ def main():
     only = sys.argv[1:]
     for pid, flights in by_pilot.items():
         if not only or pid in only:
-            write_map(f"_out/map{pid}.html", flights)
+            write_map(f"_out/map{pid}.html", flights, sectors="own")
     if not only or "map" in only:
-        write_map("_out/map.html", [], labels=True)
+        write_map("_out/map.html", season_flights, labels=True, sectors="heatmap")
     if not only or "all" in only:
         # reduce track complexity when showing all flights
         write_map("_out/map_all.html", season_flights, step=5)

@@ -87,6 +87,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
   <tr><td>Thermiken</td><td class="text-right">{{ p.stats.thermals }}</td></tr>
   <tr><td>Maximale Höhe</td><td class="text-right">{{ p.stats.max_alt }} m</td></tr>
   <tr><td>Weiteste Strecke</td><td class="text-right">{{ p.stats.max_km }} km</td></tr>
+  <tr><td>Überflogene Sektoren</td><td class="text-right">{{ p.stats.sektoren }}</td></tr>
   <tr><td>Kreise links / rechts</td><td class="text-right">{{ p.stats.left_turns }} / {{ p.stats.right_turns }}</td></tr>
   <tr><td>Low Saves</td><td class="text-right">{{ p.stats.low_saves }}</td></tr>
   <tr><td>Hike and fly</td><td class="text-right">{{ p.stats.hikes }}</td></tr>
@@ -100,7 +101,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 
 <figure>
 <iframe src="map{{ p.pid }}.html" style="width:100%; aspect-ratio: 16/9;"></iframe>
-<figcaption>Alle Flüge von {{ p.name }} in dieser Saison</figcaption>
+<figcaption>Alle Flüge und erflogenen Sektoren von {{ p.name }} in dieser Saison</figcaption>
 </figure>
 </section>
 
@@ -119,6 +120,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <th class="text-right">Thermiken</th>
 <th class="text-right">⟲</th>
 <th class="text-right">⟳</th>
+<th class="text-right" title="Neue Sektoren">⌔</th>
 <th></th>
 <th class="text-right"><img src="static/dhv-xc.png" alt="DHV-XC"/></th>
 <th>Abzeichen</th>
@@ -136,6 +138,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <td class="text-right">{{ f.thermals }}</td>
 <td class="text-right">{{ f.left_turns }}</td>
 <td class="text-right">{{ f.right_turns }}</td>
+<td class="text-right">{{ f.new_sectors or "" }}</td>
 <td class="text-center">{% if f.hike %}🥾{% endif %}{% if f.photos %}📷{% endif %}</td>
 <td class="text-right"><a href="{{ f.url }}">{{ f.km }} km, {{ f.points }} pt.</a></td>
 <td class="strip">

@@ -42,6 +42,7 @@ GLYPHS = {
     "sun": '<circle cx="16" cy="16" r="5"/><path d="M16 5v3m0 16v3M5 16h3m16 0h3M8.2 8.2l2.1 2.1m11.4 11.4 2.1 2.1M8.2 23.8l2.1-2.1M21.7 10.3l2.1-2.1"/>',
     "moon": '<path d="M19 6.5a9.5 9.5 0 1 0 6.5 15A8 8 0 0 1 19 6.5z" fill="currentColor" fill-opacity=".3"/><path d="m23.5 6.5.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="currentColor"/>',
     "glider": '<path d="M4 11c5-3.5 19-3.5 24 0" stroke-width="3"/><path d="M6 11.5 16 21l10-9.5M16 21v3"/><path d="M5 27.5h22" stroke-dasharray="2 2.5"/>',
+    "flag": '<path d="M9 27V5.5"/><path d="M9 6.5c4-2 7 2 11 0s4-1 4-1v9s-1 1-4 1-7-2-11 0" fill="currentColor" fill-opacity=".3"/>',
     "calendar": '<rect x="5.5" y="8" width="21" height="18.5" rx="2.5"/><path d="M11 5.5V10m10-4.5V10"/>',
     # places
     "place-kybfelsen": '<path d="M5 25 9.5 14l4-2.5 3.5 4 3.5-1.5L27 25z"/><path d="M13.5 11.5v-5m-2 2h4"/>',

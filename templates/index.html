@@ -34,6 +34,13 @@
 
 {% block content %}
 
+<section>
+<figure>
+<iframe src="map.html" style="width:100%; aspect-ratio: 16/9;"></iframe>
+<figcaption>Die in dieser Saison erflogenen Sektoren, und die <a href="abzeichen.html#orte">Orte</a> für die Abzeichen. Geht auch im <a href="map.html">Vollbild</a> und auch <a href="map_all.html">mit <em>allen</em> Flugtracks</a>.</figcaption>
+</figure>
+</section>
+
 {% if pilots %}
 
 <section>
@@ -64,6 +71,7 @@
 <th class="text-right">Thermiken</th>
 <th class="text-right">⟲</th>
 <th class="text-right">⟳</th>
+<th class="text-right">⌔</th>
 <th class="text-right">Low Saves</th>
 <th class="text-right">🥾</th>
 <th class="text-right">📷</th>
@@ -80,6 +88,7 @@
 <td class="text-right">{{ p.stats.thermals }}</td>
 <td class="text-right">{{ p.stats.left_turns }}</td>
 <td class="text-right">{{ p.stats.right_turns }}</td>
+<td class="text-right">{{ p.stats.sektoren }}</td>
 <td class="text-right">{{ p.stats.low_saves or "" }}</td>
 <td class="text-right">{{ p.stats.hikes or "" }}</td>
 <td class="text-right">{{ p.stats.photos or "" }}</td>

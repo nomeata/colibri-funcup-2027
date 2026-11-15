@@ -3,7 +3,7 @@
 set -e
 
 # seconds to wait between requests
-throttle=${THROTTLE:-1}
+throttle=${THROTTLE:-0.1}
 
 mkdir -p _flights
 

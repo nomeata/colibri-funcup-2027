@@ -8,7 +8,7 @@ limit=500
 from=$(python3 -c 'import config; print(config.HISTORY_START.strftime("%-d.%-m.%Y"))')
 to=$(python3 -c 'import config, datetime; print(min(config.SEASON_END, datetime.date.today()).strftime("%-d.%-m.%Y"))')
 # seconds to wait between requests
-throttle=${THROTTLE:-2}
+throttle=${THROTTLE:-0.5}
 
 rm -f _tmp/flights-*.json.tmp
 

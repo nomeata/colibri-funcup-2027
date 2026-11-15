@@ -67,12 +67,13 @@ def load_flights():
     if missing:
         print(f"Warning: no analysis for {missing} flights, ignoring them")
     flights.sort(key=lambda f: f.start)
+    achievements.prepare(flights)
     return flights
 
 def in_season(flight):
     return flight.date >= config.SEASON_START
 
-def flight_row(f, n, earned, new):
+def flight_row(f, n, earned, new, new_sectors):
     """What the flight tables show about a flight."""
     left, right = f.turns
     return {
@@ -93,6 +94,7 @@ def flight_row(f, n, earned, new):
         'points': round(f.meta['BestTaskPoints']),
         'hike': f.is_hike,
         'photos': f.has_photos,
+        'new_sectors': new_sectors,
         'achievements': [(a, a.id in new) for a in earned],
         'new_count': sum(1 for a in earned if a.id in new),
     }
@@ -110,6 +112,7 @@ class Pilot:
         # achievement was earned first, and how often after that.
         self.unlocked = {}  # achievement id -> {'flight', 'more'}
         self.rows = []
+        self.sektoren = set()  # this season
         for f in flights:
             earned = achievements.evaluate(f)
             new = set()
@@ -120,7 +123,9 @@ class Pilot:
                     self.unlocked[a.id] = {'flight': f, 'more': 0}
                     new.add(a.id)
             if in_season(f):
-                self.rows.append(flight_row(f, len(self.rows) + 1, earned, new))
+                new_sectors = set(f.sektoren) - self.sektoren
+                self.sektoren |= new_sectors
+                self.rows.append(flight_row(f, len(self.rows) + 1, earned, new, len(new_sectors)))
 
         def unlocked_list(pred):
             return [(a, self.unlocked[a.id]) for a in achievements.all_achievements
@@ -146,6 +151,7 @@ class Pilot:
             'low_saves': sum(f.low_saves() for f in fs),
             'hikes': sum(1 for f in fs if f.is_hike),
             'photos': sum(1 for f in fs if f.has_photos),
+            'sektoren': len(self.sektoren),
             'max_alt': max((f.max_alt for f in fs), default=0),
             'max_km': max((round(f.meta['BestTaskDistance'] / 1000, 1) for f in fs), default=0),
             'history_flights': len(self.flights),
