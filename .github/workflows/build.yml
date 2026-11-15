@@ -26,44 +26,58 @@ jobs:
         python-version: '3.12'
     - run: pip install -r requirements.txt
 
-    - name: Fetch elevation data cache
-      uses: actions/cache@v4
+    # Caches: GitHub cache entries cannot be overwritten, so every run saves
+    # under its own key, and restores the newest one. Saving happens right
+    # after each step and also when it fails, so partial downloads are kept.
+
+    - name: Restore elevation data
+      id: dem
+      uses: actions/cache/restore@v4
       with:
-        key: dem-${{hashFiles('fetch-dem.sh')}}
+        key: dem-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: dem-
         path: _dem
     - run: ./prepare.sh
       env:
         DHV_USERNAME: ${{ secrets.DHV_USERNAME }}
         DHV_PASSWORD: ${{ secrets.DHV_PASSWORD }}
+    # it never changes, so only save if there was nothing to restore
+    - name: Save elevation data
+      uses: actions/cache/save@v4
+      if: always() && steps.dem.outputs.cache-matched-key == ''
+      with:
+        key: dem-${{ github.run_id }}-${{ github.run_attempt }}
+        path: _dem
+
     - run: ./fetch-flights.sh
 
-    - name: Fetch igc cache
-      uses: actions/cache@v4
+    - name: Restore igc files
+      uses: actions/cache/restore@v4
       with:
-        key:  flights-1-${{hashFiles('_tmp/flights.json')}}
-        restore-keys:  flights-1-
+        key: flights-2-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: flights-2-
         path: _flights
     - run: ./fetch-igc.sh
-    - name: Upload igc cache
+    - name: Save igc files
       uses: actions/cache/save@v4
       if: always()
       with:
-        key:  flights-1-${{hashFiles('_tmp/flights.json')}}
+        key: flights-2-${{ github.run_id }}-${{ github.run_attempt }}
         path: _flights
 
     # analyze.py itself notices stale results, so any older cache is a good start
-    - name: Fetch analysis cache
-      uses: actions/cache@v4
+    - name: Restore analysis
+      uses: actions/cache/restore@v4
       with:
-        key:  analysis-${{hashFiles('analyze.py', 'igc.py', 'kreise.py', 'terrain.py', 'sektoren.py', 'places.py')}}-${{hashFiles('_tmp/flights.json')}}
-        restore-keys:  analysis-
+        key: analysis-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: analysis-
         path: _stats
     - run: ./analyze.py
-    - name: Upload analysis cache
+    - name: Save analysis
       uses: actions/cache/save@v4
       if: always()
       with:
-        key:  analysis-${{hashFiles('analyze.py', 'igc.py', 'kreise.py', 'terrain.py', 'sektoren.py', 'places.py')}}-${{hashFiles('_tmp/flights.json')}}
+        key: analysis-${{ github.run_id }}-${{ github.run_attempt }}
         path: _stats
 
     - run: ./map.py
