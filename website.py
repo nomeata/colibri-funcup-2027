@@ -123,7 +123,7 @@ class Pilot:
                 if a.id in self.unlocked:
                     self.unlocked[a.id]['more'] += 1
                 else:
-                    self.unlocked[a.id] = {'flight': f, 'more': 0, 'detail': a.group.detail(f)}
+                    self.unlocked[a.id] = {'flight': f, 'more': 0, 'detail': a.detail and a.detail(f)}
                     new.add(a.id)
             if in_season(f):
                 new_sectors = set(f.sektoren) - self.sektoren

@@ -26,6 +26,7 @@ class Achievement:
     tier: int | None = None  # index into TIERS, for tiered groups
     label: str | None = None  # short text drawn into the icon
     note: str | None = None   # details beyond the (short) rule in the description
+    detail: object = None     # flight -> what is worth showing about the flight that earned it
 
 @dataclass
 class Group:
@@ -38,22 +39,16 @@ class Group:
     def evaluate(self, flight):
         raise NotImplementedError
 
-    def detail(self, flight):
-        """What is worth showing about the flight that earned the achievement."""
-        return None
-
 class TieredGroup(Group):
     def __init__(self, id, name, description, color, glyph, value, thresholds, titles, describe,
                  detail=None):
         super().__init__(id, name, description, color)
         self.value = value
-        if detail:
-            self.detail = detail
         self.thresholds = thresholds
         assert len(thresholds) == len(TIERS) == len(titles)
         for i, (t, title) in enumerate(zip(thresholds, titles)):
             self.achievements.append(Achievement(
-                f"{id}-{i+1}", self, title, describe(t), glyph, tier=i))
+                f"{id}-{i+1}", self, title, describe(t), glyph, tier=i, detail=detail))
 
     def evaluate(self, flight):
         v = self.value(flight)
@@ -63,12 +58,12 @@ class TieredGroup(Group):
         return reached[-1:]
 
 class SimpleGroup(Group):
-    def __init__(self, id, name, description, color, items):
+    def __init__(self, id, name, description, color, items, details={}):
         super().__init__(id, name, description, color)
         self.predicates = {}
         for (aid, title, desc, glyph, label, pred, *note) in items:
             a = Achievement(f"{id}-{aid}", self, title, desc, glyph, label=label,
-                            note=note[0] if note else None)
+                            note=note[0] if note else None, detail=details.get(aid))
             self.achievements.append(a)
             self.predicates[a.id] = pred
 
@@ -126,26 +121,30 @@ class Flight:
         z = zigzag(alts, height)
         return sum(1 for i, j in zip(z, z[1:]) if alts[j] - alts[i] >= height)
 
-    def low_saves(self, agl=100, drop=500, climb=500):
+    def low_saves(self, **kwargs):
+        return len(self.low_save_heights(**kwargs))
+
+    def low_save_heights(self, agl=100, drop=500, climb=500):
         """
-        Number of times the pilot was below agl meters above ground, having
-        lost at least drop meters before, and climbed at least climb
-        meters afterwards. Several such moments in the same trough (as
-        seen with a hysteresis of climb) count once.
+        The lowest height above ground of each time the pilot was below agl
+        meters above ground, having lost at least drop meters before, and
+        climbed at least climb meters afterwards. Several such moments in
+        the same trough (as seen with a hysteresis of climb) count once.
         """
         if not self.a or self.a['ground_offset'] is None:
-            return 0
+            return []
         ex = self.a['extrema']
         alts = self._alts
         z = zigzag(alts, climb)
-        troughs = set()
+        troughs = {}
         for j, (_, alt, h) in enumerate(ex):
             if h is None or h >= agl:
                 continue
             if max(alts[:j+1]) - alt >= drop and max(alts[j:]) - alt >= climb:
                 # which trough of the coarse zigzag is this in?
-                troughs.add(sum(1 for k in z if k <= j))
-        return len(troughs)
+                trough = sum(1 for k in z if k <= j)
+                troughs[trough] = min(h, troughs.get(trough, h))
+        return list(troughs.values())
 
     @property
     def circles(self):
@@ -178,6 +177,12 @@ def fmt_duration(s):
     if m == 0: return "1 Stunde" if h == 1 else f"{h} Stunden"
     return f"{h}:{m:02} Stunden"
 
+def fmt_decimal(x, digits=1):
+    return f"{x:.{digits}f}".replace(".", ",")
+
+def fmt_plural(n, one, many):
+    return f"{n} {one if n == 1 else many}"
+
 def fmt_list(xs):
     return ", ".join(xs[:-1]) + " und " + xs[-1] if len(xs) > 1 else "".join(xs)
 
@@ -199,6 +204,7 @@ def task_group(id, name, kind, color, glyph, thresholds, titles, what):
         lambda f: f.task_km(kind),
         thresholds, titles,
         lambda t: f"{what[0].upper()}{what[1:]} ab {fmt_km(t)}.",
+        lambda f: f"{fmt_decimal(f.task_km(kind))} km",
     )
 
 groups = [
@@ -211,6 +217,7 @@ groups = [
         [30*60, 60*60, 2*60*60, 4*60*60, 6*60*60],
         ["Halbe Stunde", "Stundenflug", "Zwei Stunden", "Vier Stunden", "Sitzfleisch"],
         lambda t: f"Mindestens {fmt_duration(t)} Flugzeit.",
+        lambda f: fmt_duration(f.duration),
     ),
     TieredGroup(
         "hoehe", "Höhe",
@@ -221,6 +228,7 @@ groups = [
         [1500, 1900, 2250, 2600, 3000],
         ["Über dem Gipfel", "Höhenluft", "Wolkenkratzer", "Dünne Luft", "Dreitausender"],
         lambda t: f"Mindestens {t} m hoch.",
+        lambda f: f"{f.max_alt} m",
     ),
     TieredGroup(
         "hoehenmeter", "Höhenmeter",
@@ -231,6 +239,7 @@ groups = [
         [1000, 2000, 4000, 7000, 10000],
         ["Tausender", "Zweitausender", "Höhensammler", "Höhenfresser", "Über den Everest"],
         lambda t: f"Mindestens {t} Höhenmeter.",
+        lambda f: f"{f.elevation_gain} Höhenmeter",
     ),
     TieredGroup(
         "thermik", "Thermiken",
@@ -242,6 +251,7 @@ groups = [
         [1, 2, 5, 10, 15],
         ["Erster Bart", "Doppelpack", "Thermikjäger", "Bartsammler", "Thermikgott"],
         lambda t: "Mindestens eine Thermik." if t == 1 else f"Mindestens {t} Thermiken.",
+        lambda f: fmt_plural(f.thermals(300), "Thermik", "Thermiken"),
     ),
     task_group("strecke", "Freie Strecke", "FREE_FLIGHT", "#c62828", "line",
                [10, 20, 50, 75, 100],
@@ -264,6 +274,7 @@ groups = [
         [(p.id, p.name, f"Bis auf {p.radius} m heranfliegen.", "place-" + p.id, None,
           (lambda p: lambda f: f.reached(p))(p), p.description)
          for p in places],
+        {p.id: (lambda p: lambda f: f"bis auf {f.a['place_distance'][p.id]} m")(p) for p in places},
     ),
     TieredGroup(
         "ortstour", "Ortstour",
@@ -290,6 +301,8 @@ groups = [
              "Mindestens 30 Kreise, links und rechts höchstens 10% Unterschied.", "turn-both", None,
              lambda f: sum(f.turns) >= 30 and abs(f.turns[0] - f.turns[1]) <= 0.1 * sum(f.turns)),
         ],
+        {aid: lambda f: f"{f.turns[0]} links, {f.turns[1]} rechts"
+         for aid in ["links", "rechts", "ausgeglichen"]},
     ),
     SimpleGroup(
         "besonderes", "Besonderes",
@@ -321,6 +334,15 @@ groups = [
             ("fotos", "Fotograf", "Fotos im DHV-XC.", "camera", None,
              lambda f: f.has_photos),
         ],
+        {
+            "lowsave": lambda f: f"bis auf {min(f.low_save_heights())} m über Grund",
+            "fahrstuhl": lambda f: f"{fmt_decimal(f.meta['MaxClimb'])} m/s",
+            "spiraler": lambda f: f"{fmt_decimal(-f.meta['MinClimb'])} m/s",
+            "gleiter": lambda f: fmt_duration(f.duration),
+            "weitergleiter": lambda f: f"{fmt_decimal(f.a['max_dist_takeoff'] / 1000)} km vom Start",
+            "pionier": lambda f: ("Sektor " if len(f.pioneer_sectors) == 1 else "Sektoren ")
+                                 + ", ".join(f.pioneer_sectors),
+        },
     ),
     SimpleGroup(
         "startplatz", "Startplätze",
