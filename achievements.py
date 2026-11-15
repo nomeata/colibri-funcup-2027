@@ -183,7 +183,6 @@ def fmt_km(km):
 
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
           "August", "September", "Oktober", "November", "Dezember"]
-MONTHS_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
 WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 WEEKDAY_TITLES = ["Montagsflieger", "Dienstagsflug", "Mittwochsflug", "Donnerstagsflug",
                   "Freitagsflug", "Samstagsflug", "Sonntagsflug"]
@@ -344,7 +343,7 @@ groups = [
         "monat", "Monate",
         "Der Monat des Fluges.",
         "#546e7a",
-        [(str(i+1), MONTHS[i], f"Ein Flug im {MONTHS[i]}.", "calendar", MONTHS_SHORT[i],
+        [(str(i+1), MONTHS[i], f"Ein Flug im {MONTHS[i]}.", "calendar", str(i + 1),
           (lambda i: lambda f: f.date.month == i + 1)(i))
          for i in range(12)],
     ),
