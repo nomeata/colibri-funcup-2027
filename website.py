@@ -113,7 +113,7 @@ class Pilot:
 
         # Go through the pilot's flights in order, and note when each
         # achievement was earned first, and how often after that.
-        self.unlocked = {}  # achievement id -> {'flight', 'more'}
+        self.unlocked = {}  # achievement id -> {'flight', 'more', 'detail'}
         self.rows = []
         self.sektoren = set()  # this season
         for f in flights:
@@ -123,7 +123,7 @@ class Pilot:
                 if a.id in self.unlocked:
                     self.unlocked[a.id]['more'] += 1
                 else:
-                    self.unlocked[a.id] = {'flight': f, 'more': 0}
+                    self.unlocked[a.id] = {'flight': f, 'more': 0, 'detail': a.group.detail(f)}
                     new.add(a.id)
             if in_season(f):
                 new_sectors = set(f.sektoren) - self.sektoren

@@ -45,7 +45,9 @@ GLYPHS = {
     "flag": '<path d="M9 27V5.5"/><path d="M9 6.5c4-2 7 2 11 0s4-1 4-1v9s-1 1-4 1-7-2-11 0" fill="currentColor" fill-opacity=".3"/>',
     "glide-far": '<path d="M3.5 9c4-2.8 11-2.8 15 0" stroke-width="2.6"/><path d="M5 9.5l6 6.5 6.5-6.5M11 16v2"/><path d="M14 22.5h13m-3.5-3.5 3.5 3.5-3.5 3.5"/>',
     "calendar": '<rect x="5.5" y="8" width="21" height="18.5" rx="2.5"/><path d="M11 5.5V10m10-4.5V10"/>',
+    "places": '<path d="M8 24.5c5 0 3-8.5 8-8.5s3-8.5 8-8.5" stroke-dasharray="2 2.5"/><circle cx="8" cy="24.5" r="2.3" fill="currentColor"/><circle cx="16" cy="16" r="2.3" fill="currentColor"/><circle cx="24" cy="7.5" r="2.3" fill="currentColor"/>',
     # places
+    "place-schauinsland": '<path d="M4 25.5c4-5 8-7.5 12-7.5s8 2.5 12 7.5"/><path d="m14 18 1-11h2l1 11M13.5 7h5M16 7V4"/>',
     "place-kybfelsen": '<path d="M5 25 9.5 14l4-2.5 3.5 4 3.5-1.5L27 25z"/><path d="M13.5 11.5v-5m-2 2h4"/>',
     "place-wonnhalde": '<path d="M4.5 25.5h23"/><path d="m11 7-5.5 10.5h11zm0 10.5v8M21 11l-5 9.5h10zm0 9.5v5"/>',
     "place-rosskopf": '<path d="m16 14-1.2 12h2.4z"/><circle cx="16" cy="12.5" r="1.4"/><path d="M16 11V4m1.3 9.3 6 3.5m-8.6-3.5-6 3.5"/>',

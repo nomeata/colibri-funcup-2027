@@ -38,10 +38,17 @@ class Group:
     def evaluate(self, flight):
         raise NotImplementedError
 
+    def detail(self, flight):
+        """What is worth showing about the flight that earned the achievement."""
+        return None
+
 class TieredGroup(Group):
-    def __init__(self, id, name, description, color, glyph, value, thresholds, titles, describe):
+    def __init__(self, id, name, description, color, glyph, value, thresholds, titles, describe,
+                 detail=None):
         super().__init__(id, name, description, color)
         self.value = value
+        if detail:
+            self.detail = detail
         self.thresholds = thresholds
         assert len(thresholds) == len(TIERS) == len(titles)
         for i, (t, title) in enumerate(zip(thresholds, titles)):
@@ -180,6 +187,9 @@ def fmt_duration(s):
     if m == 0: return "1 Stunde" if h == 1 else f"{h} Stunden"
     return f"{h}:{m:02} Stunden"
 
+def fmt_list(xs):
+    return ", ".join(xs[:-1]) + " und " + xs[-1] if len(xs) > 1 else "".join(xs)
+
 def fmt_km(km):
     return f"{km} km"
 
@@ -263,6 +273,17 @@ groups = [
         [(p.id, p.name, f"Bis auf {p.radius} m heranfliegen.", "place-" + p.id, None,
           (lambda p: lambda f: f.reached(p))(p), p.description)
          for p in places],
+    ),
+    TieredGroup(
+        "ortstour", "Ortstour",
+        "Mehrere der Orte in einem Flug erreichen, jeweils mit dem Radius wie bei den Orten.",
+        "#4e342e",
+        "places",
+        lambda f: sum(f.reached(p) for p in places) if f.a else None,
+        [2, 3, 4, 5, 6],
+        ["Zwei auf einen Streich", "Dreierlei", "Sightseeing", "Rundreise", "Grand Tour"],
+        lambda t: f"Mindestens {t} der Orte erreichen.",
+        lambda f: fmt_list([p.name for p in places if f.reached(p)]),
     ),
     SimpleGroup(
         "kreise", "Kreise",

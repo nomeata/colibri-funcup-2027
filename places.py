@@ -18,6 +18,8 @@ class Place:
     description: str
 
 places = [
+    Place("schauinsland", "Schauinsland-Gipfel", 47.91133, 7.89900, 200,
+          "Der Gipfel mit dem Eugen-Keidel-Turm, etwa 700 m östlich vom Startplatz."),
     Place("kybfelsen", "Kybfelsen", 47.96083, 7.88495, 300,
           "Der Aussichtsfelsen über Günterstal."),
     Place("wonnhalde", "Wonnhalde", 47.97249, 7.84598, 300,

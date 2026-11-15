@@ -4,6 +4,7 @@
 
 {% macro first_flight(u) %}
 <a href="https://de.dhv-xc.de/flight/{{ u.flight.id }}" title="Flug im DHV-XC">{{ u.flight.date|date(true) }}, {{ u.flight.start.strftime("%H:%M") }}&nbsp;<img src="static/dhv-xc.png" alt="DHV-XC" style="height:1em; vertical-align:middle"/></a>
+{%- if u.detail %}<br/><span class="desc">{{ u.detail }}</span>{% endif %}
 {%- if u.more %}<br/><span class="desc" style="white-space:nowrap">und {{ u.more }} {{ "weiterer Flug" if u.more == 1 else "weitere Flüge" }}</span>{% endif %}
 {% endmacro %}
 
