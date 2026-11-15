@@ -1,84 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Colibri Funcup {{ edition }} – Abzeichen{% endblock %}
-{% block h1 %}Colibri Funcup {{ edition }} – Alle Abzeichen{% endblock %}
-
-{% block style %}
-table.catalog { table-layout: fixed; min-width: 36em; }
-table.catalog td:last-child { white-space: normal; }
-
-/* Choosing a group, without JavaScript */
-.filter { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 0 0 1.5rem; }
-.filter input { display: none; }
-.filter label {
-  padding: .3rem .8rem; border: solid 1px #DDD; border-radius: 6px; background-color: #FFF;
-  cursor: pointer; white-space: nowrap; font-size: .95em;
-  transition: border-color .15s ease-out, color .25s ease-out, background-color .15s ease-out;
-}
-.filter input:hover + label { border-color: #213140; }
-.filter input:checked + label { background-color: #4B9DEA; color: #FFF; border-color: #4B9DEA; }
-section.group { display: none; }
-body:has(#f-alle:checked) section.group { display: block; }
-{% for g in groups %}
-body:has(#f-{{ g.id }}:checked) section#{{ g.id }} { display: block; }
-{% endfor %}
-{% endblock %}
+{% block h1 %}Colibri Funcup {{ edition }} – Abzeichen{% endblock %}
 
 {% block content %}
 
 <section>
 <p>
-Hier sind alle Abzeichen, die man erfliegen kann, mit den genauen Regeln. Gezählt wird jedes Abzeichen, das man in dieser Saison <em>zum ersten Mal</em> in den letzten {{ config.HISTORY_YEARS }} Jahren erfliegt.
+Hier sind alle Abzeichen, die man erfliegen kann. Gezählt wird jedes Abzeichen, das man in dieser Saison <em>zum ersten Mal</em> in den letzten {{ config.HISTORY_YEARS }} Jahren erfliegt.
 </p>
 <p>
 Bei Abzeichen mit Stufen (<strong>{{ tiers|join(", ") }}</strong>) bekommt ein Flug immer nur die höchste erreichte Stufe; die anderen Stufen kann man dann mit anderen Flügen erfliegen.
 </p>
 <p>
-Zu jedem Abzeichen steht dabei, wie viele Piloten es schon aus früheren Saisons haben, wie viele es diese Saison neu erflogen haben, und wer zuerst.
+Die genauen Regeln stehen auf der Seite jeder Gruppe, zusammen damit, wie viele Piloten ein Abzeichen schon aus früheren Saisons haben, wie viele es diese Saison neu erflogen haben, und wer zuerst.
 </p>
 </section>
 
-<div class="filter">
-<input type="radio" id="f-alle" name="group" checked/><label for="f-alle">Alle</label>
-{% for g in groups %}
-<input type="radio" id="f-{{ g.id }}" name="group"/><label for="f-{{ g.id }}">{{ icon(g.achievements[-1 if g.achievements[0].tier is not none else 0], "small", g.name) }} {{ g.name }}</label>
-{% endfor %}
-</div>
+{% include "abzeichen-nav.html" %}
 
-{% for g in groups %}
-<section id="{{ g.id }}" class="group">
-<h2>{{ g.name }}</h2>
-<p>{{ g.description }}</p>
-
-{% if g.id == "orte" %}
-<figure>
-<iframe src="orte.html" style="width:100%; aspect-ratio: 16/9;"></iframe>
-<figcaption>Die Orte und ihre Radien. Geht auch als <a href="orte.html">Vollbild</a>.</figcaption>
-</figure>
-{% endif %}
-
-<div style="overflow-x:auto">
-<table class="striped catalog">
-<colgroup><col style="width:4.5em"/><col/><col style="width:15em"/></colgroup>
+<section>
+<table class="striped">
 <tbody>
-{% for a in g.achievements %}
-{% set c = catalog[a.id] %}
-<tr id="a-{{ a.id }}">
-<td>{{ icon(a, "big") }}</td>
-<td class="wrap"><strong>{{ a.title }}</strong>{% if a.tier is not none %} <span class="desc">({{ tiers[a.tier] }})</span>{% endif %}{% if a.description %}<br/>
-<span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span>{% endif %}</td>
-<td class="text-right">
-{%- if c.before or c.new -%}
-{{ c.before }} früher, <strong>{{ c.new }} neu</strong>
-{%- else -%}
-<span class="desc">noch niemand</span>
-{%- endif -%}
-{%- if c.first %}<br/><span class="desc">zuerst:</span> <a href="pilot{{ c.first.pid }}.html#a-{{ a.id }}" style="white-space:nowrap">{{ c.first.name }}</a>{% endif -%}
+{% for g in groups %}
+<tr>
+<td><a href="{{ group_url(g) }}"><strong>{{ g.name }}</strong></a></td>
+<td class="strip">
+{%- for a in g.achievements -%}
+<a href="{{ achievement_url(a) }}">{{ icon(a, "mid") }}</a>
+{%- endfor -%}
 </td>
 </tr>
 {% endfor %}
 </tbody></table>
-</div>
 </section>
-{% endfor %}
 
 {% endblock %}

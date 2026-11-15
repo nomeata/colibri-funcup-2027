@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set g = current %}
+{% block title %}Colibri Funcup {{ edition }} – Abzeichen: {{ g.name }}{% endblock %}
+{% block h1 %}Colibri Funcup {{ edition }} – Abzeichen{% endblock %}
+
+{% block style %}
+table.catalog { table-layout: fixed; min-width: 36em; }
+table.catalog td:last-child { white-space: normal; }
+{% endblock %}
+
+{% block content %}
+
+{% include "abzeichen-nav.html" %}
+
+<section>
+<h2>{{ g.name }}</h2>
+<p>{{ g.description }}</p>
+</section>
+
+{% if g.id == "orte" %}
+<section class="map">
+<iframe src="orte.html" style="width:100%; aspect-ratio: 16/9; border: 1px solid #ddd; display: block"></iframe>
+<a class="fullscreen" href="orte.html" title="Karte im Vollbild"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg> Vollbild</a>
+</section>
+{% endif %}
+
+<section>
+<div style="overflow-x:auto">
+<table class="striped catalog">
+<colgroup><col style="width:4.5em"/><col/><col style="width:15em"/></colgroup>
+<tbody>
+{% for a in g.achievements %}
+{% set c = catalog[a.id] %}
+<tr id="a-{{ a.id }}">
+<td>{{ icon(a, "big") }}</td>
+<td class="wrap"><strong>{{ a.title }}</strong>{% if a.tier is not none %} <span class="desc">({{ tiers[a.tier] }})</span>{% endif %}{% if a.description %}<br/>
+<span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span>{% endif %}</td>
+<td class="text-right">
+{%- if c.before or c.new -%}
+{{ c.before }} früher, <strong>{{ c.new }} neu</strong>
+{%- else -%}
+<span class="desc">noch niemand</span>
+{%- endif -%}
+{%- if c.first %}<br/><span class="desc">zuerst:</span> <a href="pilot{{ c.first.pid }}.html#a-{{ a.id }}" style="white-space:nowrap">{{ c.first.name }}</a>{% endif -%}
+</td>
+</tr>
+{% endfor %}
+</tbody></table>
+</div>
+</section>
+
+{% endblock %}

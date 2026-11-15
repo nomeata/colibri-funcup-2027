@@ -12,6 +12,7 @@ td { vertical-align: top;}
 /* Achievement icons */
 svg.ach { width: 1.4em; height: 1.4em; vertical-align: middle; }
 svg.ach.small { width: 1.15em; height: 1.15em; margin-right: -0.2em; }
+svg.ach.mid { width: 2.2em; height: 2.2em; }
 svg.ach.big { width: 3em; height: 3em; }
 svg.ach.old { opacity: 0.35; }
 svg.ach.locked { filter: grayscale(1); opacity: 0.35; }
@@ -45,6 +46,15 @@ tr:target { scroll-margin-top: 30vh; }
 @keyframes highlight { from { background-color: #ffd54f; } }
 .desc { color: #666; white-space: normal; }
 td.wrap { white-space: normal; }
+/* the navigation between the achievement pages */
+nav.groups { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 0 0 2rem; }
+nav.groups a {
+  padding: .3rem .8rem; border: solid 1px #DDD; border-radius: 6px; background-color: #FFF;
+  color: inherit; white-space: nowrap; font-size: .95em; text-decoration: none;
+}
+nav.groups a:hover { border-color: #213140; }
+nav.groups a.current { background-color: #4B9DEA; color: #FFF; border-color: #4B9DEA; }
+
 /* a map with a full screen button, above the map's attribution */
 section.map { position: relative; margin-bottom: 2rem; }
 section.map a.fullscreen {
@@ -80,7 +90,7 @@ section.map a.fullscreen:hover { background: #f4f4f4; }
 
 <footer class="container">
 <p class="text-center is-small">
-<a href="index.html">Rangliste</a> · <a href="abzeichen.html">Alle Abzeichen</a><br/>
+<a href="index.html">Rangliste</a> · <a href="abzeichen.html">Abzeichen</a><br/>
 Letztes Update am {{ now }}.
 {% if latest_flight %}Berücksichtigt sind {{ count_flight }} Flüge dieser Saison, der letzte am {{ latest_flight }}, und {{ count_history }} Flüge aus den Jahren {{ config.FIRST_YEAR }} bis {{ season - 1 }}.{% endif %}
 </p>

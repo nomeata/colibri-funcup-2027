@@ -1,0 +1,7 @@
+{# The navigation between the achievement pages: the overview, and one page per group #}
+<nav class="groups">
+<a href="abzeichen.html"{% if not current %} class="current"{% endif %}>Übersicht</a>
+{% for g in groups %}
+<a href="{{ group_url(g) }}"{% if current == g %} class="current"{% endif %}>{{ icon(g.achievements[-1 if g.achievements[0].tier is not none else 0], "small", g.name) }} {{ g.name }}</a>
+{% endfor %}
+</nav>

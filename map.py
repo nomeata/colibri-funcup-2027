@@ -252,6 +252,10 @@ def write_map(outfile, flights, step=1, labels=False, sectors=None, fit_places=F
                             opacity=0.7).add_to(layer)
     add_badges(m, badges)
     folium.LayerControl(collapsed=False).add_to(m)
+    # embedded in a page, the map is too small for the layer switcher
+    m.get_root().header.add_child(folium.Element(
+        '<script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>'
+        '<style>.embedded .leaflet-control-layers { display: none; }</style>'))
     m.save(outfile)
 
 def main():

@@ -45,6 +45,15 @@ env.globals['tooltip'] = icons.tooltip
 env.globals['tiers'] = achievements.TIERS
 env.globals['config'] = config
 
+def group_url(g):
+    return f"abzeichen-{g.id}.html"
+
+def achievement_url(a):
+    return f"{group_url(a.group)}#a-{a.id}"
+
+env.globals['group_url'] = group_url
+env.globals['achievement_url'] = achievement_url
+
 
 # Load flights
 
@@ -245,13 +254,11 @@ def main():
         achievement_count=len(achievements.all_achievements),
     ).dump('_out/index.html')
 
-    env.get_template("abzeichen.html").stream(
-        common,
-        catalog=cat,
-        places=places.places,
-        pilot_count=len(pilots),
-        earlier_pilot_count=sum(1 for p in all_pilots if len(p.flights) > len(p.season_flights)),
-    ).dump('_out/abzeichen.html')
+    # The achievements: an overview, and a page per group
+    env.get_template("abzeichen.html").stream(common, catalog=cat, current=None).dump('_out/abzeichen.html')
+    grouptemplate = env.get_template("gruppe.html")
+    for g in achievements.groups:
+        grouptemplate.stream(common, catalog=cat, current=g).dump(f'_out/{group_url(g)}')
 
     # Machine-readable results, e.g. for archiving
     with open('_out/data.json', 'w', encoding='utf-8') as f:
