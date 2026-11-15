@@ -220,6 +220,7 @@ def main():
         'edition': config.EDITION,
         'now': now,
         'count_flight': len(season_flights),
+        'count_history': len(flights) - len(season_flights),
         'latest_flight': pretty_date(max(f.start for f in season_flights), True) if season_flights else None,
         'sprite': icons.sprite(),
         'groups': achievements.groups,

@@ -69,7 +69,7 @@ td.wrap { white-space: normal; }
 <p class="text-center is-small">
 <a href="index.html">Rangliste</a> · <a href="abzeichen.html">Alle Abzeichen</a><br/>
 Letztes Update am {{ now }}.
-{% if latest_flight %}Berücksichtigt sind {{ count_flight }} Flüge dieser Saison, der letzte am {{ latest_flight }}.{% endif %}
+{% if latest_flight %}Berücksichtigt sind {{ count_flight }} Flüge dieser Saison, der letzte am {{ latest_flight }}, und {{ count_history }} Flüge aus den Jahren {{ config.FIRST_YEAR }} bis {{ season - 1 }}.{% endif %}
 </p>
 </footer>
 </main>
