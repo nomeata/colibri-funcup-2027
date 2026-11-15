@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Colibri Funcup {{ season }} – {{ p.name }}{% endblock %}
-{% block h1 %}Colibri Funcup {{ season }} – {{ p.name }}{% endblock %}
+{% block title %}Colibri Funcup {{ edition }} – {{ p.name }}{% endblock %}
+{% block h1 %}Colibri Funcup {{ edition }} – {{ p.name }}{% endblock %}
 
 {% macro first_flight(u) %}
 <a href="https://de.dhv-xc.de/flight/{{ u.flight.id }}" title="Flug im DHV-XC">{{ u.flight.date|date(true) }}, {{ u.flight.start.strftime("%H:%M") }}&nbsp;<img src="static/dhv-xc.png" alt="DHV-XC" style="height:1em; vertical-align:middle"/></a>
