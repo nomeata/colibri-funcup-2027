@@ -269,17 +269,16 @@ groups = [
 
     SimpleGroup(
         "orte", "Orte",
-        "Man muss mit dem Track innerhalb des angegebenen Radius um den Ort fliegen (die Höhe ist egal). "
-        "Alle Orte sind auf der Karte eingezeichnet.",
+        "Man muss mit dem Track in den Kreis um den Ort auf der Karte fliegen (die Höhe ist egal).",
         "#6d4c41",
-        [(p.id, p.name, f"Bis auf {p.radius} m heranfliegen.", "place-" + p.id, None,
+        [(p.id, p.name, None, "place-" + p.id, None,
           (lambda p: lambda f: f.reached(p))(p))
          for p in places],
         {p.id: (lambda p: lambda f: f"bis auf {f.a['place_distance'][p.id]} m")(p) for p in places},
     ),
     TieredGroup(
         "ortstour", "Ortstour",
-        "Mehrere der Orte in einem Flug erreichen, jeweils mit dem Radius wie bei den Orten.",
+        "Mehrere der Orte in einem Flug erreichen.",
         "#4e342e",
         "places",
         lambda f: sum(f.reached(p) for p in places) if f.a else None,
@@ -291,7 +290,7 @@ groups = [
     SimpleGroup(
         "kreise", "Kreise",
         "Gezählt werden volle Kreise, ab 30 Kreisen in einem Flug. "
-        "Kreise im Landeanflug (unter 200 m über Grund, nach dem letzten Steigen) zählen nicht.",
+        "Kreise im Landeanflug (unter 200 m über dem Landeplatz, nach dem letzten Steigen) zählen nicht.",
         "#4527a0",
         [
             ("links", "Linksdreher", "Mindestens 30 Kreise, alle nach links.", "turn-left", None,
@@ -320,11 +319,11 @@ groups = [
             ("gleiter", "Langer Gleiter",
              "Mindestens 15 Minuten ohne einen Kreis.", "glider", None,
              lambda f: f.duration >= 15*60 and f.a is not None and f.circles == 0,
-             "Kreise im Landeanflug (unter 200 m über Grund, nach dem letzten Steigen) zählen nicht."),
+             "Kreise im Landeanflug (unter 200 m über dem Landeplatz, nach dem letzten Steigen) zählen nicht."),
             ("weitergleiter", "Weiter Gleiter",
              "Mindestens 7 km vom Start weg, ohne einen Kreis.", "glide-far", None,
              lambda f: f.a is not None and f.a['max_dist_takeoff'] >= 7000 and f.circles == 0,
-             "Kreise im Landeanflug (unter 200 m über Grund, nach dem letzten Steigen) zählen nicht."),
+             "Kreise im Landeanflug (unter 200 m über dem Landeplatz, nach dem letzten Steigen) zählen nicht."),
             ("pionier", "Pionier",
              "Als Erster des Jahres in einen Sektor fliegen.", "flag", None,
              lambda f: bool(f.pioneer_sectors)),

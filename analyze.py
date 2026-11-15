@@ -27,7 +27,8 @@ import terrain
 # Hysteresis (meters) of the stored altitude turning points. Coarser
 # turning points (thermals, low saves) are derived from these.
 ZIGZAG_HYSTERESIS = 20
-# Circles below this height above ground after the last climb are landing circles
+# Circles below this height above the landing spot after the last climb are
+# landing circles. (Not above ground: some flights scratch along the slope.)
 LANDING_HEIGHT = 200
 
 ANALYSIS_FILES = ["analyze.py", "igc.py", "kreise.py", "terrain.py", "sektoren.py"]
@@ -125,7 +126,7 @@ def analyze(track):
 
     # Circles: time (s since start), direction (+1 left, -1 right), height
     # above ground, and whether it is a landing circle: below
-    # LANDING_HEIGHT above ground after the last climb.
+    # LANDING_HEIGHT above the landing spot after the last climb.
     tops = [extrema[i][0] for i in range(1, len(extrema)) if extrema[i][1] > extrema[i-1][1]]
     last_climb = tops[-1] if tops else 0
     index = {int(tt): i for i, tt in enumerate(t)}
@@ -133,7 +134,7 @@ def analyze(track):
     for (tt, d) in turns['events']:
         h = agl[index[tt]]
         h = None if np.isnan(h) else int(round(h))
-        landing = bool(h is not None and h < LANDING_HEIGHT and tt - t[0] >= last_climb)
+        landing = bool(alt[index[tt]] - alt[-1] < LANDING_HEIGHT and tt - t[0] >= last_climb)
         circles.append([int(tt - t[0]), d, h, landing])
 
     return {
