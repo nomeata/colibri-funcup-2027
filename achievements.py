@@ -22,6 +22,10 @@ with open("gipfel.json", encoding="utf-8") as f:
 SUMMIT_DISTANCE = 1000  # meters
 SUMMIT_BELOW = 100      # meters
 
+# The emergency landing field below the Schauinsland takeoff
+HOLZSCHLAEGERMATTE = (47.91505, 7.87965)
+HOLZSCHLAEGERMATTE_RADIUS = 300  # meters
+
 TIERS = ["Holz", "Bronze", "Silber", "Gold", "Platin"]
 
 @dataclass
@@ -161,6 +165,13 @@ class Flight:
         """Number of circles, not counting landing circles (see analyze.py)."""
         return sum(self.turns)
 
+    def landed_near(self, point, radius):
+        if not self.a or 'landing' not in self.a:
+            return False
+        lat, lon, _ = self.a['landing']
+        return math.hypot((lat - point[0]) * 111195,
+                          (lon - point[1]) * 111195 * math.cos(math.radians(lat))) <= radius
+
     @property
     def summit(self):
         """The summit the flight landed on, if any (the closest)."""
@@ -264,6 +275,10 @@ groups = [
              lambda f: f.summit is not None,
              f"Höchstens {SUMMIT_DISTANCE // 1000} km vom Gipfel und höchstens {SUMMIT_BELOW} m tiefer. "
              "Gipfel sind die mit Namen in OpenStreetMap, ab 1000 m und ohne höheren Gipfel im Umkreis von 1,5 km. Der Schauinsland zählt nicht."),
+            ("holzschlaeger", "Holzschlägermatte",
+             "Landung auf der Holzschlägermatte.", "axe", None,
+             lambda f: f.landed_near(HOLZSCHLAEGERMATTE, HOLZSCHLAEGERMATTE_RADIUS),
+             f"Die Notlandewiese unterhalb vom Startplatz, bis {HOLZSCHLAEGERMATTE_RADIUS} m von ihrer Mitte."),
             ("hike", "Hike & Fly",
              "Start am Schauinsland, „hike“ im eigenen Kommentar.", "hike", None,
              lambda f: f.is_hike),

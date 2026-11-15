@@ -186,7 +186,7 @@ def pilot_badges(pilot):
             p = t[0]
         elif g == "hoehe":
             p = max(t, key=lambda p: p['alt'])
-        elif a.id == "besonderes-gipfel":
+        elif a.id in ("besonderes-gipfel", "besonderes-holzschlaeger"):
             p = t[-1]
         elif a.id == "besonderes-lowsave":
             h, s = min(f.low_save_points(), key=lambda ht: ht[1])
