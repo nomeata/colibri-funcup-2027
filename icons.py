@@ -47,6 +47,7 @@ GLYPHS = {
     "podium": '<path d="M5 26h22M12 26V16.5h8V26M5 26v-6h7m8 2.5h7V26"/><path d="m14.5 9.5 2-1.5v6"/>',
     "summit": '<path d="M3.5 27 13 18.5l3 3 3.5-4.5 9 10"/><path d="M7.5 7.5c4.5-3.5 12.5-3.5 17 0" stroke-width="3"/><path d="m8.5 8 7.5 6.5 7.5-6.5" stroke-width="1.4"/><circle cx="16" cy="15" r="1.8" fill="currentColor" stroke="none"/>',
     "axe": '<g transform="rotate(-35 16 16)"><path d="M14.5 4.5v23.5h-1"/><path d="M10 7.5h8c1.5-2.5 4-4 6.5-4-1.2 4-1.2 9.5 0 13.5-2.5 0-5-1.5-6.5-4h-8z" fill="currentColor"/></g>',
+    "streak": '<rect x="4.5" y="8" width="23" height="18.5" rx="2.5"/><path d="M10 5.5V10m12-4.5V10"/><path d="M8 18.5h4v4H8zm6 0h4v4h-4zm6 0h4v4h-4z" fill="currentColor" stroke-width="1.2"/><path d="M8.5 14h15" stroke-width="2"/>',
     "calendar": '<rect x="5.5" y="8" width="21" height="18.5" rx="2.5"/><path d="M11 5.5V10m10-4.5V10"/>',
     "places": '<path d="M8 24.5c5 0 3-8.5 8-8.5s3-8.5 8-8.5" stroke-dasharray="2 2.5"/><circle cx="8" cy="24.5" r="2.3" fill="currentColor"/><circle cx="16" cy="16" r="2.3" fill="currentColor"/><circle cx="24" cy="7.5" r="2.3" fill="currentColor"/>',
     # places

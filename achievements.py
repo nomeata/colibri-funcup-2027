@@ -100,6 +100,7 @@ class Flight:
         # set by prepare()
         self.pioneer_sectors = []
         self.first_of_year = False
+        self.streak_start = self.date  # first of the days in a row with flights, up to this one
 
     @property
     def duration(self):
@@ -414,6 +415,17 @@ groups = [
              lambda f: f.start.hour >= 18),
         ],
     ),
+    TieredGroup(
+        "serie", "Flugserie",
+        "Mehrere Tage hintereinander fliegen. Es zählen nur die Flüge hier, also vom Schauinsland und vom Lindenberg.",
+        "#00897b",
+        "streak",
+        lambda f: (f.date - f.streak_start).days + 1,
+        [2, 3, 5, 7, 10],
+        ["Gleich nochmal", "Hattrick", "Flugwoche", "Volle Woche", "Dauerbrenner"],
+        lambda t: f"An {t} Tagen hintereinander fliegen.",
+        lambda f: f"{f.streak_start:%d.%m.} bis {f.date:%d.%m.}",
+    ),
     SimpleGroup(
         "monat", "Monate",
         "Der Monat des Fluges.",
@@ -430,7 +442,8 @@ by_id = {a.id: a for a in all_achievements}
 def prepare(flights):
     """
     Achievements that depend on other flights: who was first in a sector, and
-    who flew first at all, per calendar year. Expects the flights sorted by start time.
+    who flew first at all, per calendar year, and the pilots' days in a row with
+    flights. Expects the flights sorted by start time.
     """
     first = {}
     for f in flights:
@@ -441,6 +454,12 @@ def prepare(flights):
         year_seen = seen.setdefault(f.date.year, set())
         f.pioneer_sectors = [s for s in f.sektoren if s not in year_seen]
         year_seen.update(f.sektoren)
+    last = {}  # pilot -> their previous flight
+    for f in flights:
+        prev = last.get(f.pid)
+        if prev and (f.date - prev.date).days <= 1:
+            f.streak_start = prev.streak_start
+        last[f.pid] = f
 
 def evaluate(flight):
     """The achievements earned by this flight."""
