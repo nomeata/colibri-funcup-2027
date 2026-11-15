@@ -182,7 +182,7 @@ def pilot_badges(pilot):
         t = track(f)
         if not t:
             return None
-        if g in ("startplatz", "tageszeit") or a.id in ("besonderes-erster", "besonderes-hike"):
+        if g in ("startplatz", "tageszeit") or a.id in ("besonderes-erster", "besonderes-eigenbroetler", "besonderes-hike"):
             p = t[0]
         elif g == "hoehe":
             p = max(t, key=lambda p: p['alt'])

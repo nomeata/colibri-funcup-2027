@@ -100,6 +100,7 @@ class Flight:
         # set by prepare()
         self.pioneer_sectors = []
         self.first_of_year = False
+        self.alone_that_day = False
         self.streak_start = self.date  # first of the days in a row with flights, up to this one
 
     @property
@@ -267,6 +268,10 @@ groups = [
             ("erster", "Erster!",
              "Der erste Flug des Jahres.", "podium", None,
              lambda f: f.first_of_year,
+             "Unter allen Flügen im Funcup, also der Colibris am Schauinsland und Lindenberg."),
+            ("eigenbroetler", "Eigenbrötler",
+             "Als Einziger an diesem Tag fliegen.", "bread", None,
+             lambda f: f.alone_that_day,
              "Unter allen Flügen im Funcup, also der Colibris am Schauinsland und Lindenberg."),
             ("gipfel", "Gipfelstürmer",
              "Landung auf einem Gipfel.", "summit", None,
@@ -442,8 +447,8 @@ by_id = {a.id: a for a in all_achievements}
 def prepare(flights):
     """
     Achievements that depend on other flights: who was first in a sector, and
-    who flew first at all, per calendar year, and the pilots' days in a row with
-    flights. Expects the flights sorted by start time.
+    who flew first at all, per calendar year, who flew alone that day, and the
+    pilots' days in a row with flights. Expects the flights sorted by start time.
     """
     first = {}
     for f in flights:
@@ -454,6 +459,11 @@ def prepare(flights):
         year_seen = seen.setdefault(f.date.year, set())
         f.pioneer_sectors = [s for s in f.sektoren if s not in year_seen]
         year_seen.update(f.sektoren)
+    pilots_on = {}
+    for f in flights:
+        pilots_on.setdefault(f.date, set()).add(f.pid)
+    for f in flights:
+        f.alone_that_day = len(pilots_on[f.date]) == 1
     last = {}  # pilot -> their previous flight
     for f in flights:
         prev = last.get(f.pid)
