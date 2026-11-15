@@ -68,15 +68,15 @@
 <th></th>
 <th class="text-right">Schaui</th>
 <th class="text-right">Linden</th>
-<th class="text-right">⏱</th>
-<th class="text-right">Höhenmeter</th>
-<th class="text-right">Thermiken</th>
-<th class="text-right">⟲</th>
-<th class="text-right">⟳</th>
-<th class="text-right">⌔</th>
-<th class="text-right">Low Saves</th>
-<th class="text-right">🥾</th>
-<th class="text-right">📷</th>
+<th class="text-right" title="Flugzeit">⏱</th>
+<th class="text-right" title="Höhenmeter">⛰️</th>
+<th class="text-right" title="Thermiken">🌀</th>
+<th class="text-right" title="Kreise links">⟲</th>
+<th class="text-right" title="Kreise rechts">⟳</th>
+<th class="text-right" title="Sektoren">⌔</th>
+<th class="text-right" title="Low Saves">⤴️</th>
+<th class="text-right" title="Hike &amp; Fly">🥾</th>
+<th class="text-right" title="Flüge mit Fotos">📷</th>
 </tr>
 </thead>
 <tbody>
@@ -86,7 +86,7 @@
 <td class="text-right">{{ p.stats.schaui }}</td>
 <td class="text-right">{{ p.stats.linden or "" }}</td>
 <td class="text-right">{{ p.stats.duration|duration }}</td>
-<td class="text-right">{{ p.stats.gain }} m</td>
+<td class="text-right">{{ p.stats.gain }}&nbsp;m</td>
 <td class="text-right">{{ p.stats.thermals }}</td>
 <td class="text-right">{{ p.stats.left_turns }}</td>
 <td class="text-right">{{ p.stats.right_turns }}</td>
