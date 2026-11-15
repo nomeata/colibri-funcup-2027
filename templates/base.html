@@ -45,6 +45,14 @@ tr:target { scroll-margin-top: 30vh; }
 @keyframes highlight { from { background-color: #ffd54f; } }
 .desc { color: #666; white-space: normal; }
 td.wrap { white-space: normal; }
+/* a map with a full screen button, above the map's attribution */
+section.map { position: relative; margin-bottom: 2rem; }
+section.map a.fullscreen {
+  position: absolute; right: 10px; bottom: 26px; padding: .3rem .7rem;
+  background: #fff; color: #333; border: 2px solid rgba(0,0,0,.25); border-radius: 4px;
+  font-size: .9em; text-decoration: none;
+}
+section.map a.fullscreen:hover { background: #f4f4f4; }
 {% block style %}{% endblock %}
 </style>
 </head>

@@ -26,11 +26,9 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 </p>
 </section>
 
-<section>
-<figure>
-<iframe src="map{{ p.pid }}.html" style="width:100%; aspect-ratio: 16/9;"></iframe>
-<figcaption><a href="map{{ p.pid }}.html">Vollbild</a>. Alle Flüge und erflogenen Sektoren von {{ p.name }} in dieser Saison. Gelb sind die Sektoren, in die {{ p.name }} dieses Jahr als Erste(r) geflogen ist, dazu die neuen Abzeichen der Saison: am passenden Ort, sonst am Punkt des Flugs, der am weitesten von Start- und Landeplatz am Schauinsland weg ist. Zahlen fassen mehrere Abzeichen zusammen und gehen per Klick auf.</figcaption>
-</figure>
+<section class="map">
+<iframe src="map{{ p.pid }}.html" style="width:100%; aspect-ratio: 16/9; border: 1px solid #ddd; display: block"></iframe>
+<a class="fullscreen" href="map{{ p.pid }}.html" title="Karte im Vollbild"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg> Vollbild</a>
 </section>
 
 <section>
