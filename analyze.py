@@ -103,17 +103,26 @@ def analyze(track):
 
     # Height above ground. Most loggers match the terrain model within the
     # noise of the model. Some record barometric altitude without QNH,
-    # which shows as a large offset while still on the ground at the start;
-    # only then we correct for it. (Validated against landings: after this,
-    # 82% are within 20m and 97% within 50m of the terrain.)
+    # which shows as a large offset while on the ground, at the start as
+    # well as at the landing; only then we correct for it. If start and
+    # landing disagree, the track probably starts or ends elsewhere (e.g.
+    # in the gondola), and the end closer to the ground is right.
+    # (Validated against landings: after this, 85% are within 20m and 98%
+    # within 50m of the terrain.)
     ground = terrain.elevation(lat, lon)
-    offsets = (alt - ground)[:10]
-    offsets = offsets[~np.isnan(offsets)]
-    if len(offsets) == 0:
+    ends = []
+    for part in ((alt - ground)[:10], (alt - ground)[-10:]):
+        part = part[~np.isnan(part)]
+        if len(part):
+            ends.append(float(np.median(part)))
+    if not ends:
         offset = None
         agl = np.full(alt.shape, np.nan)
     else:
-        offset = float(np.median(offsets))
+        if len(ends) == 2 and abs(ends[0] - ends[1]) <= 50:
+            offset = (ends[0] + ends[1]) / 2
+        else:
+            offset = min(ends, key=abs)
         if abs(offset) <= 50:
             offset = 0.0
         agl = alt - offset - ground

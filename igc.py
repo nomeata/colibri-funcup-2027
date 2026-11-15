@@ -31,10 +31,30 @@ def parse(f):
             if lon_sign == 'W': lon = -lon
 
             track.append({ 'time': seconds, 'lat': lat, 'lon': lon,
-                'alt': int(gnss_alt), 'press_alt': int(press_alt)})
+                'alt': int(gnss_alt), 'press_alt': int(press_alt), 'valid': validity == 'A'})
 
     # Some loggers do not record GNSS altitude
     if track and all(p['alt'] == 0 for p in track):
         for p in track:
             p['alt'] = p['press_alt']
-    return track
+    # Fixes without a 3D GNSS fix have no (or a wrong) GNSS altitude
+    elif any(p['valid'] for p in track):
+        track = [p for p in track if p['valid']]
+    return plausible(track)
+
+def plausible(track, max_rate=40, slack=30):
+    """
+    Without the points whose altitude is impossible to reach from the
+    previous good point (some loggers record 0 or wild values now and then).
+    """
+    # nothing here is below sea level
+    track = [p for p in track if p['alt'] > 0]
+    if not track:
+        return track
+    good = [track[0]]
+    for p in track[1:]:
+        dt = max(p['time'] - good[-1]['time'], 1)
+        if abs(p['alt'] - good[-1]['alt']) <= max_rate * dt + slack:
+            good.append(p)
+    # if the first point was the bad one, better keep everything
+    return good if len(good) >= len(track) / 2 else track

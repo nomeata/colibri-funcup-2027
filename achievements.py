@@ -271,7 +271,9 @@ groups = [
              lambda f: f.has_photos),
         ],
         {
-            "lowsave": lambda f: f"bis auf {min(f.low_save_points())[0]} m über Grund",
+            # the terrain model is not precise to a few meters
+            "lowsave": lambda f: (lambda h: f"bis auf {h} m über Grund" if h >= 10 else "fast am Boden")(
+                min(f.low_save_points())[0]),
             "fahrstuhl": lambda f: f"{fmt_decimal(f.meta['MaxClimb'])} m/s",
             "spiraler": lambda f: f"{fmt_decimal(-f.meta['MinClimb'])} m/s",
             "gleiter": lambda f: fmt_duration(f.duration),
