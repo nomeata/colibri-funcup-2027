@@ -118,9 +118,6 @@ def add_badges(m, pins):
         return
     # the icons refer to the sprite
     m.get_root().html.add_child(folium.Element(str(icons.sprite())))
-    # on touch screens, a tap would show both the tooltip and the popup
-    m.get_root().header.add_child(folium.Element(
-        '<style>@media (hover: none) { .badge-tooltip { display: none; } }</style>'))
     cluster = MarkerCluster(name="Abzeichen", icon_create_function=CLUSTER_ICON,
                             options={'maxClusterRadius': 40, 'showCoverageOnHover': False,
                                      'zoomToBoundsOnClick': False}).add_to(m)
@@ -140,7 +137,7 @@ def add_badges(m, pins):
         folium.Marker(
             location=location,
             icon=folium.DivIcon(html=html, icon_size=(w, h), icon_anchor=(w // 2, h // 2), class_name="badges"),
-            tooltip=folium.Tooltip(f"{when}: " + ", ".join(a.title for a in achs), className="badge-tooltip"),
+            tooltip=folium.Tooltip(f"{when}: " + ", ".join(a.title for a in achs), className="hover-tooltip"),
             popup=folium.Popup(popup, max_width=300),
             badges=len(achs),
         ).add_to(cluster)
@@ -278,7 +275,8 @@ def write_map(outfile, flights, spacing=25, labels=False, sectors=None, fit_plac
             when = flight['FlightStartTime'][:16]
             when = f"{when[8:10]}.{when[5:7]}.{when[:4]}, {when[11:16]}"
             folium.PolyLine(read_track(id, spacing), color="crimson", weight=weight, opacity=opacity,
-                            tooltip=f"{flight['FirstName']} {flight['LastName']}, {when}",
+                            tooltip=folium.Tooltip(f"{flight['FirstName']} {flight['LastName']}, {when}",
+                                                   className="hover-tooltip"),
                             popup=folium.Popup(f'<a href="https://de.dhv-xc.de/flight/{id}" target="_blank">{when} im DHV-XC</a>'),
                             ).add_to(layer)
         HighlightTracks().add_to(layer)
@@ -287,7 +285,9 @@ def write_map(outfile, flights, spacing=25, labels=False, sectors=None, fit_plac
     # embedded in a page, the map is too small for the layer switcher
     m.get_root().header.add_child(folium.Element(
         '<script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>'
-        '<style>.embedded .leaflet-control-layers { display: none; }</style>'))
+        '<style>.embedded .leaflet-control-layers { display: none; }</style>'
+        # on touch screens, a tap would show both the tooltip and the popup
+        '<style>@media (hover: none) { .hover-tooltip { display: none; } }</style>'))
     m.save(outfile)
 
 def main():
