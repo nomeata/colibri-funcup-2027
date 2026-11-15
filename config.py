@@ -22,7 +22,7 @@ HISTORY_START = datetime.date(FIRST_YEAR, 1, 1)
 
 # A pilot is a newcomer if more than this share of their flights in the
 # history window are from this season.
-NEWCOMER_SHARE = 0.7
+NEWCOMER_SHARE = 0.6
 
 # Home base, for maps
 SCHAUI = (47.90982, 7.88921)
