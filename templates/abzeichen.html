@@ -72,7 +72,7 @@ Zu jedem Abzeichen steht dabei, wie viele Piloten es schon aus früheren Saisons
 {%- else -%}
 <span class="desc">noch niemand</span>
 {%- endif -%}
-{%- if c.first %}<br/><span class="desc">zuerst:</span> <a href="pilot{{ c.first.pid }}.html" style="white-space:nowrap">{{ c.first.name }}</a>{% endif -%}
+{%- if c.first %}<br/><span class="desc">zuerst:</span> <a href="pilot{{ c.first.pid }}.html#a-{{ a.id }}" style="white-space:nowrap">{{ c.first.name }}</a>{% endif -%}
 </td>
 </tr>
 {% endfor %}
