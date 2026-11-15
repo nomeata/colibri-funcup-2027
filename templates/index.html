@@ -49,14 +49,12 @@
 <h2>Rangliste</h2>
 
 <div class="tabs-css">
-<input type="radio" id="tab-new" name="ranking" checked/><label for="tab-new">Neulinge ({{ newcomers|length }})</label>
+<input type="radio" id="tab-new" name="ranking" checked/><label for="tab-new" title="Wer mehr als {{ newcomer_percent }}% seiner Flüge der letzten {{ config.HISTORY_YEARS }} Jahre in dieser Saison hatte.">Neulinge ({{ newcomers|length }})</label>
 <div class="panel">
-<p class="text-center desc">Wer mehr als {{ newcomer_percent }}% seiner Flüge der letzten {{ config.HISTORY_YEARS }} Jahre in dieser Saison hatte.</p>
 {{ ranking(newcomers) }}
 </div>
-<input type="radio" id="tab-old" name="ranking"/><label for="tab-old">Alte Hasen ({{ others|length }})</label>
+<input type="radio" id="tab-old" name="ranking"/><label for="tab-old" title="Alle anderen.">Alte Hasen ({{ others|length }})</label>
 <div class="panel">
-<p class="text-center desc">Alle anderen. Dabei steht, in wie vielen der letzten {{ config.HISTORY_YEARS }} Saisons sie geflogen sind.</p>
 {{ ranking(others, true) }}
 </div>
 <input type="radio" id="tab-stats" name="ranking"/><label for="tab-stats">Statistiken</label>
