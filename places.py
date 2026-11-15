@@ -35,6 +35,12 @@ places = [
     Place("stmaergen", "St. Märgen", 48.00621, 8.09190, 400),
     Place("staufen", "Staufen", 47.88159, 7.73185, 400),
     Place("ravenna", "Ravennaschlucht", 47.91736, 8.07439, 300),
+    Place("sttrudpert", "St. Trudpert", 47.86323, 7.80292, 300),
+    Place("hinterwaldkopf", "Hinterwaldkopf", 47.91897, 8.01678, 400),
+    Place("baerental", "Bärental", 47.86987, 8.09548, 400),
+    Place("titisee", "Titisee", 47.89321, 8.14624, 500),
+    Place("schluchsee", "Schluchsee", 47.83429, 8.12950, 500),
+    Place("eduardshoehe", "Eduardshöhe", 47.91129, 7.86158, 250),
 ]
 
 def fingerprint():

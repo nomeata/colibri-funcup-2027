@@ -68,6 +68,12 @@ GLYPHS = {
     "place-stmaergen": '<path d="M5 26h22M8.5 26V13h4.5v13m6 0V13h4.5v13M13 20l3-2.5 3 2.5"/><path d="M8 13c-2.2-1.6-1.6-4.6.6-6.2l2.15-1.3 2.15 1.3c2.2 1.6 2.8 4.6.6 6.2zm10.5 0c-2.2-1.6-1.6-4.6.6-6.2l2.15-1.3 2.15 1.3c2.2 1.6 2.8 4.6.6 6.2z" fill="currentColor"/><path d="M10.75 5.5V3m10.5 2.5V3"/>',
     "place-staufen": '<rect x="5.5" y="8" width="21" height="17.5" rx="1"/><path d="M5.5 14h6m7 0h8M5.5 20h4.5m8.5 0h8M11 8v6m10 0v6m-6 0v5.5"/><path d="m16.5 8-2.5 6 3.5 3-3 3.5 2 5"/>',
     "place-ravenna": '<path d="M3 11h26"/><path d="M4.5 26V11m23 15V11M4.5 26V18a3.8 3.8 0 0 1 7.6 0v8m0-8a3.9 3.9 0 0 1 7.8 0v8m0-8a3.8 3.8 0 0 1 7.6 0"/>',
+    "place-sttrudpert": '<path d="M3.5 26h25M13 26V12h6v14M19 26V16.5h8.5V26M13 26v-7H5v7"/><path d="M12.5 12c-1.6-1.6-.6-4.2 3.5-6 4.1 1.8 5.1 4.4 3.5 6z" fill="currentColor"/><path d="M16 6V3M15 26v-3a1 1 0 0 1 2 0v3"/>',
+    "place-hinterwaldkopf": '<path d="M3.5 26 7 20l1.5 1.2 2.5-5 1.5 1.2 3.5-8 3.5 8 1.5-1.2 2.5 5 1.5-1.2 3.5 6z" fill="currentColor" fill-opacity=".3"/><path d="M16 9.5V4.5"/>',
+    "place-baerental": '<circle cx="9.5" cy="9" r="3.2"/><circle cx="22.5" cy="9" r="3.2"/><circle cx="16" cy="17" r="9.5" fill="currentColor" fill-opacity=".3"/><ellipse cx="16" cy="21" rx="3.8" ry="3"/><path d="M14.8 19.6h2.4" stroke-width="2.4"/><path d="M12 14.5h.01M20 14.5h.01" stroke-width="3.4"/>',
+    "place-titisee": '<path d="M16 21V3.5"/><path d="M16 4.5 25 19.5h-9zm-1.5 3L8 19.5h6.5z" fill="currentColor" fill-opacity=".3"/><path d="M6 21.5h20l-3 3.5H9z" fill="currentColor"/><path d="M3.5 28.5c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0 4 1.5 6 0" stroke-width="2"/>',
+    "place-schluchsee": '<path d="M6.5 14c0-5.2 4.2-9 9.5-9s9.5 3.8 9.5 9c-1.6-1.3-3.2-1.3-4.8 0-1.6-1.3-3.2-1.3-4.7 0-1.5-1.3-3.1-1.3-4.7 0-1.6-1.3-3.2-1.3-4.8 0z" fill="currentColor" fill-opacity=".3"/><path d="M16 14v10M10 24h12"/><path d="M3.5 28c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0 4 1.5 6 0" stroke-width="2"/>',
+    "place-eduardshoehe": '<path d="M16 4v23M10.5 27h11"/><path d="M16 7h8.5l2.5 2.5-2.5 2.5H16zm0 7H7.5L5 16.5 7.5 19H16z" fill="currentColor" fill-opacity=".3"/>',
     "place-kandel": '<path d="M4.5 25.5 16 12l11.5 13.5"/><path d="M16 12V4.5m-2.5 2.5h5"/>',
 }
 
