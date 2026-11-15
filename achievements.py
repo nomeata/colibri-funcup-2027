@@ -139,6 +139,20 @@ class Flight:
         return len(troughs)
 
     @property
+    def circles(self):
+        """
+        Number of circles, not counting landing circles: those below 200 m
+        above ground after the last climb.
+        """
+        if not self.a:
+            return 0
+        ex = self.a['extrema']
+        tops = [ex[i][0] for i in range(1, len(ex)) if ex[i][1] > ex[i-1][1]]
+        last_climb = tops[-1] if tops else 0
+        return sum(1 for (t, _, h) in self.a['circles']
+                   if not (h is not None and h < 200 and t >= last_climb))
+
+    @property
     def sektoren(self):
         return self.a['sektoren'] if self.a else []
 
@@ -277,8 +291,13 @@ groups = [
             ("spiraler", "Spiraler", "Mindestens 5 m/s Sinken (laut DHV-XC).", "spiral", None,
              lambda f: (f.meta['MinClimb'] or 0) <= -5),
             ("gleiter", "Langer Gleiter",
-             "Mindestens 15 Minuten fliegen, ohne einen einzigen Kreis.", "glider", None,
-             lambda f: f.duration >= 15*60 and f.a is not None and sum(f.turns) == 0),
+             "Mindestens 15 Minuten fliegen, ohne einen einzigen Kreis "
+             "(Kreise im Landeanflug unter 200 m über Grund zählen nicht).", "glider", None,
+             lambda f: f.duration >= 15*60 and f.a is not None and f.circles == 0),
+            ("weitergleiter", "Weiter Gleiter",
+             "Mindestens 7 km weit vom Startplatz weg fliegen, ohne einen einzigen Kreis "
+             "(Kreise im Landeanflug unter 200 m über Grund zählen nicht). Reicht für die Wonnhalde.", "glide-far", None,
+             lambda f: f.a is not None and f.a['max_dist_takeoff'] >= 7000 and f.circles == 0),
             ("pionier", "Pionier",
              "Als erster Pilot des Jahres in einen Sektor fliegen (siehe Karte auf der Startseite).", "flag", None,
              lambda f: bool(f.pioneer_sectors)),
