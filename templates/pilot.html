@@ -8,7 +8,7 @@
 {% endmacro %}
 
 {% macro achievement_cell(a) %}
-<td class="wrap"><strong>{{ a.title }}</strong>
+<td class="wrap"><a href="abzeichen.html#a-{{ a.id }}" title="Zum Abzeichen in der Übersicht"><strong>{{ a.title }}</strong></a>
 {%- if a.tier is not none %} <span class="desc">({{ a.group.name }}, {{ tiers[a.tier] }})</span>{% endif %}<br/>
 <span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span></td>
 {% endmacro %}
@@ -37,7 +37,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <table class="striped">
 <tbody>
 {% for a, u in p.this_season %}
-<tr id="a-{{ a.id }}"><td>{{ icon(a, "big") }}</td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
+<tr id="a-{{ a.id }}"><td><a href="abzeichen.html#a-{{ a.id }}">{{ icon(a, "big") }}</a></td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
 {% endfor %}
 </tbody></table>
 {% else %}
@@ -51,7 +51,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <table class="striped">
 <tbody>
 {% for a, u in p.earlier %}
-<tr id="a-{{ a.id }}"><td>{{ icon(a, "big") }}</td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
+<tr id="a-{{ a.id }}"><td><a href="abzeichen.html#a-{{ a.id }}">{{ icon(a, "big") }}</a></td>{{ achievement_cell(a) }}<td class="text-right">{{ first_flight(u) }}</td></tr>
 {% endfor %}
 </tbody></table>
 {% else %}
@@ -64,7 +64,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <table class="striped">
 <tbody>
 {% for a in p.open %}
-<tr><td>{{ icon(a, "big locked") }}</td>{{ achievement_cell(a) }}
+<tr><td><a href="abzeichen.html#a-{{ a.id }}">{{ icon(a, "big locked") }}</a></td>{{ achievement_cell(a) }}
 <td class="text-right desc">
 {%- set c = catalog[a.id] -%}
 {%- if c.before + c.new == 0 %}noch niemand{% else %}{{ c.before + c.new }} Pilot{{ "en" if c.before + c.new > 1 }}{% endif -%}

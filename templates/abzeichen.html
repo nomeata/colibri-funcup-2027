@@ -62,7 +62,7 @@ Zu jedem Abzeichen steht dabei, wie viele Piloten es schon aus früheren Saisons
 <tbody>
 {% for a in g.achievements %}
 {% set c = catalog[a.id] %}
-<tr>
+<tr id="a-{{ a.id }}">
 <td>{{ icon(a, "big") }}</td>
 <td class="wrap"><strong>{{ a.title }}</strong>{% if a.tier is not none %} <span class="desc">({{ tiers[a.tier] }})</span>{% endif %}<br/>
 <span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span></td>
