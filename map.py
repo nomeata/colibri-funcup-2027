@@ -5,7 +5,7 @@
 #   _out/orte.html       only the places
 #   _out/map_all.html    all tracks of the season
 #   _out/map<pid>.html   the tracks and sectors of one pilot in this season,
-#                        with the achievements that have a place on the map
+#                        with the achievements of the season as pins
 #
 # Pass pilot ids (or "map", "orte", "all") as arguments to write only these.
 
@@ -16,6 +16,8 @@ import os
 import sys
 
 import folium
+from folium.plugins import MarkerCluster
+from markupsafe import escape
 
 import achievements
 import config
@@ -87,55 +89,98 @@ def sector_centers():
     return {name: (sum(p[0] for p in ps) / len(ps), sum(p[1] for p in ps) / len(ps))
             for name, ps in sektoren.polygons()}
 
-def add_badges(m, badges):
-    """Achievement icons on the map: (achievement, (lat, lon), tooltip)"""
-    if not badges:
+# Clusters show the number of achievements, not of pins
+CLUSTER_ICON = """
+function(cluster) {
+    var n = 0;
+    cluster.getAllChildMarkers().forEach(function(m) { n += m.options.badges || 1; });
+    var size = n < 10 ? 'small' : n < 30 ? 'medium' : 'large';
+    return L.divIcon({html: '<div><span>' + n + '</span></div>',
+                      className: 'marker-cluster marker-cluster-' + size, iconSize: new L.Point(40, 40)});
+}
+"""
+
+def add_badges(m, pins):
+    """Achievement pins on the map: (location, flight, [achievements], pid)"""
+    if not pins:
         return
     # the icons refer to the sprite
     m.get_root().html.add_child(folium.Element(str(icons.sprite())))
-    layer = folium.FeatureGroup(name="Abzeichen").add_to(m)
-    for a, location, tooltip in badges:
+    cluster = MarkerCluster(name="Abzeichen", icon_create_function=CLUSTER_ICON,
+                            options={'maxClusterRadius': 40, 'showCoverageOnHover': False}).add_to(m)
+    size = 22
+    for location, f, achs, pid in pins:
+        cols = min(len(achs), 4)
+        rows = math.ceil(len(achs) / 4)
+        w, h = cols * size + 4, rows * size + 4
+        html = (f'<div style="display:flex;flex-wrap:wrap;width:{w}px;padding:2px;box-sizing:border-box;'
+                f'background:rgba(255,255,255,.85);border-radius:6px;box-shadow:0 0 3px rgba(0,0,0,.5)">'
+                + "".join(f'<svg style="width:{size}px;height:{size}px"><use href="#i-{a.id}"/></svg>' for a in achs)
+                + '</div>')
+        when = f.start.strftime("%d.%m.%Y, %H:%M")
+        popup = (f'<a href="https://de.dhv-xc.de/flight/{f.id}" target="_blank">{when}</a><br/>'
+                 + "<br/>".join(f'<a href="pilot{pid}.html#a-{a.id}" target="_top">{escape(a.title)}</a>' for a in achs))
         folium.Marker(
             location=location,
-            icon=folium.DivIcon(
-                html=f'<svg style="width:26px;height:26px"><use href="#i-{a.id}"/></svg>',
-                icon_size=(26, 26), icon_anchor=(13, 11), class_name="badge"),
-            tooltip=tooltip,
-        ).add_to(layer)
+            icon=folium.DivIcon(html=html, icon_size=(w, h), icon_anchor=(w // 2, h // 2), class_name="badges"),
+            tooltip=f"{when}: " + ", ".join(a.title for a in achs),
+            popup=folium.Popup(popup, max_width=300),
+            badges=len(achs),
+        ).add_to(cluster)
 
-def pilot_badges(pilot, flights):
-    """The achievements of the pilot's season flights that can be put on the map."""
-    badges = []
-    def when(f):
-        return f.start.strftime("%d.%m.%Y, %H:%M")
-
-    # one icon for the pioneered sectors (they have a border), in the one
-    # furthest out, and of these the westernmost
-    pionier = achievements.by_id["besonderes-pionier"]
+def pilot_badges(pilot):
+    """
+    The achievements the pilot earned this season, as pins on the map: at
+    a place that fits the achievement, or else at the point of the flight
+    furthest away from its takeoff and landing. One pin per flight and
+    location.
+    """
     centers = sector_centers()
-    pioneered = [(s, f) for f in flights for s in f.pioneer_sectors]
-    if pioneered:
-        s, f = max(pioneered, key=lambda sf: (sf[0][0], -centers[sf[0]][1]))
-        badges.append((pionier, centers[s],
-                       f"{pionier.title}: als Erste(r) in {len(pioneered)} Sektor{'en' if len(pioneered) > 1 else ''}"))
+    pins = {}  # (flight id, location) -> pin
+    tracks = {}
 
-    # each place once, with the first flight of the season
-    for p in places:
-        a = achievements.by_id[f"orte-{p.id}"]
-        f = next((f for f in flights if f.reached(p)), None)
-        if f:
-            badges.append((a, (p.lat, p.lon), f"{a.title}: {when(f)}"))
+    def track(f):
+        if f.id not in tracks:
+            tracks[f.id] = None
+            if os.path.exists(f"_flights/{f.id}.igc.gz"):
+                with gzip.open(f"_flights/{f.id}.igc.gz") as fh:
+                    tracks[f.id] = igc.parse(fh)
+        return tracks[f.id]
 
-    # the first low save of the season
-    lowsave = achievements.by_id["besonderes-lowsave"]
-    f = next((f for f in flights if f.low_saves()), None)
-    if f and os.path.exists(f"_flights/{f.id}.igc.gz"):
-        with gzip.open(f"_flights/{f.id}.igc.gz") as fh:
-            track = igc.parse(fh)
-        h, t = min(f.low_save_points(), key=lambda ht: ht[1])
-        p = min(track, key=lambda p: abs(p['time'] - track[0]['time'] - t))
-        badges.append((lowsave, (p['lat'], p['lon']), f"{lowsave.title}: {h} m über Grund, {when(f)}"))
-    return badges
+    def furthest(t):
+        a, b = t[0], t[-1]
+        d = lambda p, q: (p['lat'] - q['lat'])**2 + ((p['lon'] - q['lon']) * 0.67)**2
+        return max(t, key=lambda p: min(d(p, a), d(p, b)))
+
+    def location(a, f):
+        g = a.group.id
+        if g == "orte":
+            p = next(p for p in places if f"orte-{p.id}" == a.id)
+            return (p.lat, p.lon)
+        if a.id == "besonderes-pionier":
+            # the outermost pioneered sector, and of these the westernmost
+            s = max(f.pioneer_sectors, key=lambda s: (s[0], -centers[s][1]))
+            return centers[s]
+        t = track(f)
+        if not t:
+            return None
+        if g in ("startplatz", "tageszeit") or a.id in ("besonderes-erster", "besonderes-hike"):
+            p = t[0]
+        elif g == "hoehe":
+            p = max(t, key=lambda p: p['alt'])
+        elif a.id == "besonderes-lowsave":
+            h, s = min(f.low_save_points(), key=lambda ht: ht[1])
+            p = min(t, key=lambda p: abs(p['time'] - t[0]['time'] - s))
+        else:
+            p = furthest(t)
+        return (round(p['lat'], 5), round(p['lon'], 5))
+
+    for a, u in pilot.this_season:
+        f = u['flight']
+        loc = location(a, f)
+        if loc:
+            pins.setdefault((f.id, loc), (loc, f, [], pilot.pid))[2].append(a)
+    return list(pins.values())
 
 def blues(x):
     # from light to dark blue, for x in [0,1]
@@ -211,7 +256,7 @@ def main():
             if pid in analysed:
                 pilot = website.Pilot(pid, analysed[pid])
                 pioneered = {s for f in pilot.season_flights for s in f.pioneer_sectors}
-                badges = pilot_badges(pilot, pilot.season_flights)
+                badges = pilot_badges(pilot)
             write_map(f"_out/map{pid}.html", flights, sectors="own", pioneered=pioneered, badges=badges)
     if not only or "map" in only:
         write_map("_out/map.html", season_flights, labels=True, sectors="heatmap")
