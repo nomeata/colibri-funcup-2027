@@ -42,6 +42,7 @@ places = [
     Place("schluchsee", "Schluchsee", 47.83429, 8.12950, 500),
     Place("eduardshoehe", "Eduardshöhe", 47.91129, 7.86158, 250),
     Place("taubenkopf", "Taubenkopf", 47.93423, 7.88982, 300),
+    Place("vicky", "Vickys Gaststätte", 47.97915, 7.81872, 150),
 ]
 
 def fingerprint():
