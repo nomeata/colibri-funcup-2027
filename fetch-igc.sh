@@ -39,7 +39,7 @@ for id in $(jq -r '.[] | select((.CountComments|tonumber) > 0) | .IDFlight' < _t
 	--load-cookies _tmp/cookies.txt \
         --save-cookies _tmp/cookies.txt \
         --keep-session-cookies \
-	"https://de.dhv-xc.de/api/fli/comments?fkflight=$id" \
+	"https://de.dhv-xc.de/api/pil/comments?fkflight=$id" \
 	-O "_flights/$id.comments.json.tmp" \
       && mv "_flights/$id.comments.json.tmp" "_flights/$id.comments.json" \
       || { echo "$id: no comments available"; rm -f "_flights/$id.comments.json.tmp"; }
