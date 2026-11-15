@@ -123,11 +123,12 @@ class Flight:
         return sum(1 for i, j in zip(z, z[1:]) if alts[j] - alts[i] >= height)
 
     def low_saves(self, **kwargs):
-        return len(self.low_save_heights(**kwargs))
+        return len(self.low_save_points(**kwargs))
 
-    def low_save_heights(self, agl=100, drop=500, climb=500):
+    def low_save_points(self, agl=100, drop=500, climb=500):
         """
-        The lowest height above ground of each time the pilot was below agl
+        (height above ground, seconds since start) of the lowest point of
+        each time the pilot was below agl
         meters above ground, having lost at least drop meters before, and
         climbed at least climb meters afterwards. Several such moments in
         the same trough (as seen with a hysteresis of climb) count once.
@@ -138,13 +139,13 @@ class Flight:
         alts = self._alts
         z = zigzag(alts, climb)
         troughs = {}
-        for j, (_, alt, h) in enumerate(ex):
+        for j, (t, alt, h) in enumerate(ex):
             if h is None or h >= agl:
                 continue
             if max(alts[:j+1]) - alt >= drop and max(alts[j:]) - alt >= climb:
                 # which trough of the coarse zigzag is this in?
                 trough = sum(1 for k in z if k <= j)
-                troughs[trough] = min(h, troughs.get(trough, h))
+                troughs[trough] = min((h, t), troughs.get(trough, (h, t)))
         return list(troughs.values())
 
     @property
@@ -338,7 +339,7 @@ groups = [
              lambda f: f.has_photos),
         ],
         {
-            "lowsave": lambda f: f"bis auf {min(f.low_save_heights())} m über Grund",
+            "lowsave": lambda f: f"bis auf {min(f.low_save_points())[0]} m über Grund",
             "fahrstuhl": lambda f: f"{fmt_decimal(f.meta['MaxClimb'])} m/s",
             "spiraler": lambda f: f"{fmt_decimal(-f.meta['MinClimb'])} m/s",
             "gleiter": lambda f: fmt_duration(f.duration),

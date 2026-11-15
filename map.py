@@ -5,7 +5,7 @@
 #   _out/orte.html       only the places
 #   _out/map_all.html    all tracks of the season
 #   _out/map<pid>.html   the tracks and sectors of one pilot in this season,
-#                        with a halo around those the pilot was the first in
+#                        with the achievements that have a place on the map
 #
 # Pass pilot ids (or "map", "orte", "all") as arguments to write only these.
 
@@ -17,7 +17,9 @@ import sys
 
 import folium
 
+import achievements
 import config
+import icons
 import igc
 import sektoren
 import website
@@ -67,21 +69,73 @@ def sectors_of(flights):
 
 def add_own_sectors(m, seen, pioneered=()):
     layer = folium.FeatureGroup(name="Sektoren").add_to(m)
-    if pioneered:
-        # a yellow glow below the sector outline
-        folium.GeoJson(
-            data={**SECTORS, "features": [f for f in SECTORS["features"] if f["id"] in pioneered]},
-            style_function=lambda feature: {'weight': 10, 'color': '#ffd600', 'opacity': 0.7,
-                                            'fillColor': '#ffd600', 'fillOpacity': 0.35},
-            interactive=False,
-        ).add_to(layer)
-    features = [{**f, "properties": {"name": f["id"] + (": als Erste(r) des Jahres" if f["id"] in pioneered else "")}}
+    features = [{**f, "properties": {"name": f["id"] + (": als Erste(r) des Jahres" if f["id"] in pioneered else ""),
+                                     "pioneer": f["id"] in pioneered}}
                 for f in SECTORS["features"] if f["id"] in seen]
+    # pioneered sectors last, so that their border is on top
+    features.sort(key=lambda f: f["properties"]["pioneer"])
     folium.GeoJson(
         data={**SECTORS, "features": features},
-        style_function=lambda feature: {'weight': 2, 'color': '#3388ff', 'fillOpacity': 0.15},
+        style_function=lambda feature: (
+            {'weight': 3, 'color': '#f9a825', 'fillColor': '#ffd600', 'fillOpacity': 0.3}
+            if feature['properties']['pioneer'] else
+            {'weight': 2, 'color': '#3388ff', 'fillOpacity': 0.15}),
         tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False),
     ).add_to(layer)
+
+def sector_centers():
+    return {name: (sum(p[0] for p in ps) / len(ps), sum(p[1] for p in ps) / len(ps))
+            for name, ps in sektoren.polygons()}
+
+def add_badges(m, badges):
+    """Achievement icons on the map: (achievement, (lat, lon), tooltip)"""
+    if not badges:
+        return
+    # the icons refer to the sprite
+    m.get_root().html.add_child(folium.Element(str(icons.sprite())))
+    layer = folium.FeatureGroup(name="Abzeichen").add_to(m)
+    for a, location, tooltip in badges:
+        folium.Marker(
+            location=location,
+            icon=folium.DivIcon(
+                html=f'<svg style="width:26px;height:26px"><use href="#i-{a.id}"/></svg>',
+                icon_size=(26, 26), icon_anchor=(13, 11), class_name="badge"),
+            tooltip=tooltip,
+        ).add_to(layer)
+
+def pilot_badges(pilot, flights):
+    """The achievements of the pilot's season flights that can be put on the map."""
+    badges = []
+    def when(f):
+        return f.start.strftime("%d.%m.%Y, %H:%M")
+
+    # one icon for the pioneered sectors (they have a border), in the one
+    # furthest out, and of these the westernmost
+    pionier = achievements.by_id["besonderes-pionier"]
+    centers = sector_centers()
+    pioneered = [(s, f) for f in flights for s in f.pioneer_sectors]
+    if pioneered:
+        s, f = max(pioneered, key=lambda sf: (sf[0][0], -centers[sf[0]][1]))
+        badges.append((pionier, centers[s],
+                       f"{pionier.title}: als Erste(r) in {len(pioneered)} Sektor{'en' if len(pioneered) > 1 else ''}"))
+
+    # each place once, with the first flight of the season
+    for p in places:
+        a = achievements.by_id[f"orte-{p.id}"]
+        f = next((f for f in flights if f.reached(p)), None)
+        if f:
+            badges.append((a, (p.lat, p.lon), f"{a.title}: {when(f)}"))
+
+    lowsave = achievements.by_id["besonderes-lowsave"]
+    for f in flights:
+        points = f.low_save_points()
+        if points and os.path.exists(f"_flights/{f.id}.igc.gz"):
+            with gzip.open(f"_flights/{f.id}.igc.gz") as fh:
+                track = igc.parse(fh)
+            for h, t in points:
+                p = min(track, key=lambda p: abs(p['time'] - track[0]['time'] - t))
+                badges.append((lowsave, (p['lat'], p['lon']), f"{lowsave.title}: {h} m über Grund, {when(f)}"))
+    return badges
 
 def blues(x):
     # from light to dark blue, for x in [0,1]
@@ -114,7 +168,7 @@ def read_track(id, step=1):
         track = igc.parse(f)
     return [(round(p['lat'], 5), round(p['lon'], 5)) for p in track[::step]]
 
-def write_map(outfile, flights, step=1, labels=False, sectors=None, fit_places=False, pioneered=()):
+def write_map(outfile, flights, step=1, labels=False, sectors=None, fit_places=False, pioneered=(), badges=()):
     print(f"Writing {outfile}")
     m = base_map()
     if fit_places:
@@ -132,6 +186,7 @@ def write_map(outfile, flights, step=1, labels=False, sectors=None, fit_places=F
                 continue
             folium.PolyLine(read_track(flight['IDFlight'], step), color="crimson", weight=2,
                             opacity=0.7).add_to(layer)
+    add_badges(m, badges)
     folium.LayerControl(collapsed=False).add_to(m)
     m.save(outfile)
 
@@ -144,16 +199,20 @@ def main():
     for f in season_flights:
         by_pilot.setdefault(str(f['FKPilot']), []).append(f)
 
-    # sectors each pilot was the first in this year
-    pioneered = {}
+    # the achievements, as on the website
+    analysed = {}
     for f in website.load_flights():
-        if website.in_season(f):
-            pioneered.setdefault(f.pid, set()).update(f.pioneer_sectors)
+        analysed.setdefault(f.pid, []).append(f)
 
     only = sys.argv[1:]
     for pid, flights in by_pilot.items():
         if not only or pid in only:
-            write_map(f"_out/map{pid}.html", flights, sectors="own", pioneered=pioneered.get(pid, set()))
+            pioneered, badges = set(), []
+            if pid in analysed:
+                pilot = website.Pilot(pid, analysed[pid])
+                pioneered = {s for f in pilot.season_flights for s in f.pioneer_sectors}
+                badges = pilot_badges(pilot, pilot.season_flights)
+            write_map(f"_out/map{pid}.html", flights, sectors="own", pioneered=pioneered, badges=badges)
     if not only or "map" in only:
         write_map("_out/map.html", season_flights, labels=True, sectors="heatmap")
     if not only or "orte" in only:
