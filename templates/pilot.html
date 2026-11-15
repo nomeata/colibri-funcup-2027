@@ -27,8 +27,9 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 </section>
 
 <section>
-<h2>Abzeichen</h2>
-
+<div class="tabs-css">
+<input type="radio" id="main-ach" name="main" checked/><label for="main-ach">Abzeichen</label>
+<div class="panel">
 <div class="tabs-css">
 <input type="radio" id="tab-season" name="ach" checked/><label for="tab-season">Diese Saison ({{ p.this_season|length }})</label>
 <div class="panel">
@@ -73,40 +74,10 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 </tbody></table>
 </div>
 </div>
-</section>
+</div>
 
-<section>
-<h2>Statistiken der Saison</h2>
-
-<table>
-<tbody>
-  <tr><td>Flüge am Schauinsland</td><td class="text-right">{{ p.stats.schaui }}</td></tr>
-  <tr><td>Flüge am Lindenberg</td><td class="text-right">{{ p.stats.linden }}</td></tr>
-  <tr><td>Flugzeit</td><td class="text-right">{{ p.stats.duration|duration }}</td></tr>
-  <tr><td>Höhenmeter</td><td class="text-right">{{ p.stats.gain }} m</td></tr>
-  <tr><td>Thermiken</td><td class="text-right">{{ p.stats.thermals }}</td></tr>
-  <tr><td>Maximale Höhe</td><td class="text-right">{{ p.stats.max_alt }} m</td></tr>
-  <tr><td>Weiteste Strecke</td><td class="text-right">{{ p.stats.max_km }} km</td></tr>
-  <tr><td>Überflogene Sektoren</td><td class="text-right">{{ p.stats.sektoren }}</td></tr>
-  <tr><td>Kreise links / rechts</td><td class="text-right">{{ p.stats.left_turns }} / {{ p.stats.right_turns }}</td></tr>
-  <tr><td>Low Saves</td><td class="text-right">{{ p.stats.low_saves }}</td></tr>
-  <tr><td>Hike and fly</td><td class="text-right">{{ p.stats.hikes }}</td></tr>
-  <tr><td>Flüge mit Fotos</td><td class="text-right">{{ p.stats.photos }}</td></tr>
-</tbody>
-</table>
-</section>
-
-<section>
-<h2>Karte <a href="map{{ p.pid }}.html">↪</a></h2>
-
-<figure>
-<iframe src="map{{ p.pid }}.html" style="width:100%; aspect-ratio: 16/9;"></iframe>
-<figcaption>Alle Flüge und erflogenen Sektoren von {{ p.name }} in dieser Saison</figcaption>
-</figure>
-</section>
-
-<section>
-<h2>Flüge</h2>
+<input type="radio" id="main-flights" name="main"/><label for="main-flights">Flüge ({{ p.rows|length }})</label>
+<div class="panel">
 <div style="overflow-x:auto">
 <table class="striped">
 <thead>
@@ -151,6 +122,36 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 </tbody></table>
 </div>
 <p class="desc">Abzeichen, die mit dem Flug neu erflogen wurden, sind farbig, solche, die es schon vorher gab, blass.</p>
+</div>
+
+<input type="radio" id="main-stats" name="main"/><label for="main-stats">Statistiken</label>
+<div class="panel">
+<table class="striped">
+<tbody>
+  <tr><td>Flüge am Schauinsland</td><td class="text-right">{{ p.stats.schaui }}</td></tr>
+  <tr><td>Flüge am Lindenberg</td><td class="text-right">{{ p.stats.linden }}</td></tr>
+  <tr><td>Flugzeit</td><td class="text-right">{{ p.stats.duration|duration }}</td></tr>
+  <tr><td>Höhenmeter</td><td class="text-right">{{ p.stats.gain }} m</td></tr>
+  <tr><td>Thermiken</td><td class="text-right">{{ p.stats.thermals }}</td></tr>
+  <tr><td>Maximale Höhe</td><td class="text-right">{{ p.stats.max_alt }} m</td></tr>
+  <tr><td>Weiteste Strecke</td><td class="text-right">{{ p.stats.max_km }} km</td></tr>
+  <tr><td>Überflogene Sektoren</td><td class="text-right">{{ p.stats.sektoren }}</td></tr>
+  <tr><td>Kreise links / rechts</td><td class="text-right">{{ p.stats.left_turns }} / {{ p.stats.right_turns }}</td></tr>
+  <tr><td>Low Saves</td><td class="text-right">{{ p.stats.low_saves }}</td></tr>
+  <tr><td>Hike and fly</td><td class="text-right">{{ p.stats.hikes }}</td></tr>
+  <tr><td>Flüge mit Fotos</td><td class="text-right">{{ p.stats.photos }}</td></tr>
+</tbody>
+</table>
+</div>
+
+<input type="radio" id="main-map" name="main"/><label for="main-map">Karte</label>
+<div class="panel">
+<figure>
+<iframe src="map{{ p.pid }}.html" loading="lazy" style="width:100%; aspect-ratio: 16/9;"></iframe>
+<figcaption><a href="map{{ p.pid }}.html">Vollbild</a>. Alle Flüge und erflogenen Sektoren von {{ p.name }} in dieser Saison</figcaption>
+</figure>
+</div>
+</div>
 </section>
 
 {% endblock %}
