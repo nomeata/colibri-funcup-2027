@@ -113,7 +113,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <td class="text-right"><a href="{{ f.url }}">{{ f.km }} km, {{ f.points }} pt.</a></td>
 <td class="strip">
 {%- for a, new in f.achievements -%}
-{{ icon(a, "small" if new else "small old", (a.title ~ (" (" ~ tiers[a.tier] ~ ")" if a.tier is not none else "")) ~ (" – neu!" if new else " – schon gehabt")) }}
+<a href="#a-{{ a.id }}">{{ icon(a, "small" if new else "small old", (a.title ~ (" (" ~ tiers[a.tier] ~ ")" if a.tier is not none else "")) ~ (" – neu!" if new else " – schon gehabt")) }}</a>
 {%- endfor -%}
 </td>
 </tr>

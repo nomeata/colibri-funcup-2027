@@ -73,5 +73,19 @@ Letztes Update am {{ now }}.
 </p>
 </footer>
 </main>
+<script>
+// The tabs work without JavaScript. This only opens the tab containing the
+// target of a link like #a-..., e.g. from the achievements of a flight.
+function showTarget() {
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!target) return;
+  // each panel follows its label, which follows its radio button
+  for (let panel = target.closest('.panel'); panel; panel = panel.parentElement.closest('.panel'))
+    panel.previousElementSibling.previousElementSibling.checked = true;
+  target.scrollIntoView({block: 'center'});
+}
+addEventListener('hashchange', showTarget);
+showTarget();
+</script>
 </body>
 </html>
