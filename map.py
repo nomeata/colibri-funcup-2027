@@ -2,10 +2,11 @@
 
 # Writes the maps:
 #   _out/map.html        the sectors reached this season, and the places
+#   _out/orte.html       only the places
 #   _out/map_all.html    all tracks of the season
 #   _out/map<pid>.html   the tracks and sectors of one pilot in this season
 #
-# Pass pilot ids (or "map", "all") as arguments to write only these.
+# Pass pilot ids (or "map", "orte", "all") as arguments to write only these.
 
 import gzip
 import json
@@ -23,7 +24,7 @@ from places import places
 SECTORS = sektoren.geojson()
 
 def base_map():
-    m = folium.Map(location=config.SCHAUI, zoom_start=11, max_zoom=19, tiles=None)
+    m = folium.Map(location=config.SCHAUI, zoom_start=11, max_zoom=19, tiles=None, zoom_snap=0.25)
     folium.TileLayer(
         tiles='https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
         attr='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
@@ -38,7 +39,7 @@ def add_places(m, labels=False):
     for p in places:
         folium.Circle(
             location=(p.lat, p.lon), radius=p.radius,
-            color="#6d4c41", weight=2, fill=True, fill_opacity=0.25,
+            color="#e65100", weight=3, fill=True, fill_opacity=0.35,
             tooltip=f"{p.name} ({p.radius} m)",
         ).add_to(layer)
         if labels:
@@ -101,9 +102,11 @@ def read_track(id, step=1):
         track = igc.parse(f)
     return [(round(p['lat'], 5), round(p['lon'], 5)) for p in track[::step]]
 
-def write_map(outfile, flights, step=1, labels=False, sectors=None):
+def write_map(outfile, flights, step=1, labels=False, sectors=None, fit_places=False):
     print(f"Writing {outfile}")
     m = base_map()
+    if fit_places:
+        m.fit_bounds([(p.lat, p.lon) for p in places], padding=(20, 20))
     if sectors == "own":
         add_own_sectors(m, sectors_of(flights))
     elif sectors == "heatmap":
@@ -135,6 +138,8 @@ def main():
             write_map(f"_out/map{pid}.html", flights, sectors="own")
     if not only or "map" in only:
         write_map("_out/map.html", season_flights, labels=True, sectors="heatmap")
+    if not only or "orte" in only:
+        write_map("_out/orte.html", [], labels=True, fit_places=True)
     if not only or "all" in only:
         # reduce track complexity when showing all flights
         write_map("_out/map_all.html", season_flights, step=5)
