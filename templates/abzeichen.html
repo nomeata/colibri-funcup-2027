@@ -5,6 +5,22 @@
 {% block style %}
 table.catalog { table-layout: fixed; min-width: 36em; }
 table.catalog td:last-child { white-space: normal; }
+
+/* Choosing a group, without JavaScript */
+.filter { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 0 0 1.5rem; }
+.filter input { display: none; }
+.filter label {
+  padding: .3rem .8rem; border: solid 1px #DDD; border-radius: 6px; background-color: #FFF;
+  cursor: pointer; white-space: nowrap; font-size: .95em;
+  transition: border-color .15s ease-out, color .25s ease-out, background-color .15s ease-out;
+}
+.filter input:hover + label { border-color: #213140; }
+.filter input:checked + label { background-color: #4B9DEA; color: #FFF; border-color: #4B9DEA; }
+section.group { display: none; }
+body:has(#f-alle:checked) section.group { display: block; }
+{% for g in groups %}
+body:has(#f-{{ g.id }}:checked) section#{{ g.id }} { display: block; }
+{% endfor %}
 {% endblock %}
 
 {% block content %}
@@ -19,14 +35,17 @@ Bei Abzeichen mit Stufen (<strong>{{ tiers|join(", ") }}</strong>) bekommt ein F
 <p>
 Zu jedem Abzeichen steht dabei, wie viele Piloten es schon aus früheren Saisons haben, wie viele es diese Saison neu erflogen haben, und wer zuerst.
 </p>
-<p>
-Abschnitte:
-{% for g in groups %}<a href="#{{ g.id }}">{{ g.name }}</a>{{ ", " if not loop.last }}{% endfor %}.
-</p>
 </section>
 
+<div class="filter">
+<input type="radio" id="f-alle" name="group" checked/><label for="f-alle">Alle</label>
 {% for g in groups %}
-<section id="{{ g.id }}">
+<input type="radio" id="f-{{ g.id }}" name="group"/><label for="f-{{ g.id }}">{{ icon(g.achievements[-1 if g.achievements[0].tier is not none else 0], "small", g.name) }} {{ g.name }}</label>
+{% endfor %}
+</div>
+
+{% for g in groups %}
+<section id="{{ g.id }}" class="group">
 <h2>{{ g.name }}</h2>
 <p>{{ g.description }}</p>
 
