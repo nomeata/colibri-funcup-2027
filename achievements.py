@@ -228,7 +228,7 @@ groups = [
         "altitude",
         lambda f: f.max_alt,
         [1500, 1900, 2250, 2600, 3000],
-        ["Über dem Gipfel", "Höhenluft", "Wolkenkratzer", "Dünne Luft", "FLT 99.9"],
+        ["Über dem Gipfel", "Höhenluft", "Wolkenkratzer", "Dünne Luft", "FL 99.9"],
         lambda t: f"Mindestens {t} m hoch.",
         lambda f: f"{f.max_alt} m",
     ),
