@@ -32,7 +32,9 @@ from places import places
 SECTORS = sektoren.geojson()
 
 def base_map():
-    m = folium.Map(location=config.SCHAUI, zoom_start=11, max_zoom=19, tiles=None, zoom_snap=0.25)
+    # canvas is much faster than SVG with many tracks
+    m = folium.Map(location=config.SCHAUI, zoom_start=11, max_zoom=19, tiles=None, zoom_snap=0.25,
+                   prefer_canvas=True)
     folium.TileLayer(
         tiles='https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
         attr='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
@@ -227,12 +229,32 @@ def add_sector_heatmap(m, flights):
         tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False),
     ).add_to(layer)
 
-def read_track(id, step=1):
+def read_track(id, spacing):
+    """The track, with points at least spacing meters apart."""
     with gzip.open(f'_flights/{id}.igc.gz') as f:
         track = igc.parse(f)
-    return [(round(p['lat'], 5), round(p['lon'], 5)) for p in track[::step]]
+    points = [(track[0]['lat'], track[0]['lon'])]
+    for p in track[1:]:
+        dlat = (p['lat'] - points[-1][0]) * 111195
+        dlon = (p['lon'] - points[-1][1]) * 111195 * 0.67
+        if dlat * dlat + dlon * dlon >= spacing * spacing:
+            points.append((p['lat'], p['lon']))
+    points.append((track[-1]['lat'], track[-1]['lon']))
+    return [(round(lat, 5), round(lon, 5)) for lat, lon in points]
 
-def write_map(outfile, flights, step=1, labels=False, sectors=None, fit_places=False, pioneered=(), badges=()):
+class HighlightTracks(MacroElement):
+    """Hovering a track brings it to the front and makes it stand out."""
+    _template = Template("""
+        {% macro script(this, kwargs) %}
+        {{ this._parent.get_name() }}.eachLayer(function(l) {
+            var normal = {weight: l.options.weight, opacity: l.options.opacity};
+            l.on('mouseover', function() { l.setStyle({weight: 4, opacity: 1}); l.bringToFront(); });
+            l.on('mouseout', function() { l.setStyle(normal); });
+        });
+        {% endmacro %}
+    """)
+
+def write_map(outfile, flights, spacing=25, labels=False, sectors=None, fit_places=False, pioneered=(), badges=()):
     print(f"Writing {outfile}")
     m = base_map()
     if fit_places:
@@ -244,12 +266,22 @@ def write_map(outfile, flights, step=1, labels=False, sectors=None, fit_places=F
         flights = []
     add_places(m, labels=labels)
     if flights:
+        # the more tracks, the more translucent, so that where many tracks
+        # are, it gets darker, and single tracks are still visible
         layer = folium.FeatureGroup(name="Tracks").add_to(m)
+        opacity = min(0.8, max(0.1, 4 / math.sqrt(len(flights))))
+        weight = 2 if len(flights) < 100 else 1.5
         for flight in flights:
-            if not os.path.exists(f"_flights/{flight['IDFlight']}.igc.gz"):
+            id = flight['IDFlight']
+            if not os.path.exists(f"_flights/{id}.igc.gz"):
                 continue
-            folium.PolyLine(read_track(flight['IDFlight'], step), color="crimson", weight=2,
-                            opacity=0.7).add_to(layer)
+            when = flight['FlightStartTime'][:16]
+            when = f"{when[8:10]}.{when[5:7]}.{when[:4]}, {when[11:16]}"
+            folium.PolyLine(read_track(id, spacing), color="crimson", weight=weight, opacity=opacity,
+                            tooltip=f"{flight['FirstName']} {flight['LastName']}, {when}",
+                            popup=folium.Popup(f'<a href="https://de.dhv-xc.de/flight/{id}" target="_blank">{when} im DHV-XC</a>'),
+                            ).add_to(layer)
+        HighlightTracks().add_to(layer)
     add_badges(m, badges)
     folium.LayerControl(collapsed=False).add_to(m)
     # embedded in a page, the map is too small for the layer switcher
@@ -287,7 +319,7 @@ def main():
         write_map("_out/orte.html", [], labels=True, fit_places=True)
     if not only or "all" in only:
         # reduce track complexity when showing all flights
-        write_map("_out/map_all.html", season_flights, step=5)
+        write_map("_out/map_all.html", season_flights, spacing=50)
 
 if __name__ == "__main__":
     main()
