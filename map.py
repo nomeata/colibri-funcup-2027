@@ -147,7 +147,7 @@ def pilot_badges(pilot):
     """
     The achievements the pilot earned this season, as pins on the map: at
     a place that fits the achievement, or else at the point of the flight
-    furthest away from the Schauinsland takeoff and landing. One pin per flight and
+    furthest away from the official takeoff and landing. One pin per flight and
     location.
     """
     centers = sector_centers()
@@ -162,9 +162,12 @@ def pilot_badges(pilot):
                     tracks[f.id] = igc.parse(fh)
         return tracks[f.id]
 
-    def furthest(t):
-        # away from the Schauinsland takeoff and landing, where most tracks are
-        a, b = config.SCHAUI, config.SCHAUI_LANDING
+    def furthest(f, t):
+        # away from the official takeoff and landing, where most tracks are
+        if f.meta['TakeoffWaypointName'] == "Lindenberg":
+            a, b = config.LINDENBERG, config.LINDENBERG_LANDING
+        else:
+            a, b = config.SCHAUI, config.SCHAUI_LANDING
         d = lambda p, q: (p['lat'] - q[0])**2 + ((p['lon'] - q[1]) * 0.67)**2
         return max(t, key=lambda p: min(d(p, a), d(p, b)))
 
@@ -188,7 +191,7 @@ def pilot_badges(pilot):
             h, s = min(f.low_save_points(), key=lambda ht: ht[1])
             p = min(t, key=lambda p: abs(p['time'] - t[0]['time'] - s))
         else:
-            p = furthest(t)
+            p = furthest(f, t)
         return (round(p['lat'], 5), round(p['lon'], 5))
 
     for a, u in pilot.this_season:

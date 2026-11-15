@@ -28,5 +28,8 @@ NEWCOMER_SHARE = 0.6
 SCHAUI = (47.90982, 7.88921)
 # the official landing field (from the club's map)
 SCHAUI_LANDING = (47.93329, 7.86509)
+# the official takeoff and landing at the Lindenberg (from the club's map)
+LINDENBERG = (47.99858, 8.00690)
+LINDENBERG_LANDING = (47.99184, 8.01194)
 
 GITHUB_URL = "https://github.com/nomeata/colibri-funcup-2027"
