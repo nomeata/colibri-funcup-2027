@@ -60,7 +60,7 @@ GLYPHS = {
     "place-schneeburg": '<path d="M9.5 26V10.5l2.5 2 2.5-3 2.5 3 2-2.5 1.5 1.5 2-1.5V26z"/><path d="M14 26v-4a2 2 0 0 1 4 0v4M14 15.5h1"/>',
     "place-notschrei": '<path d="M3.5 20c3-6.5 5.5-9 8.5-9s3 5 4 5 1-5 4-5 5.5 2.5 8.5 9"/><path d="m11.5 27 3-7m6 7-3-7"/>',
     "place-horben": '<path d="M5 26v-8.5l5-5 5 5V26M15 26v-6.5l6-5.5 6 5.5V26M4 26h24"/><path d="M8.5 26v-4h3v4"/>',
-    "place-luisenhoehe": '<path d="M4.5 26v-7l4-6.5h3.5m15.5 13.5v-7l-4-6.5H20M3 26h26"/><path d="M10 26v-8l6-11 6 11v8"/><path d="M14 15.5h4m-4 5h4m-12 0h1.5m17 0H26"/>',
+    "place-luisenhoehe": '<path d="M24 22.75A10.5 10.5 0 1 1 24 9.25L20.2 12.46A5.5 5.5 0 1 0 20.2 19.54z" fill="currentColor" fill-opacity=".3"/>',
     "place-dreisamstadion": '<ellipse cx="16" cy="16.5" rx="12" ry="8"/><rect x="10" y="12.5" width="12" height="8" rx="1"/><path d="M16 12.5v8"/>',
     "place-stpeter": '<path d="M6.5 26V15h4v11m11 0V15h4v11M10.5 26v-7l5.5-4 5.5 4v7M4.5 26h23"/><path d="M8.5 15c-2-1.5-1.8-3.8 0-5.5 1.8 1.7 2 4 0 5.5zm15 0c-2-1.5-1.8-3.8 0-5.5 1.8 1.7 2 4 0 5.5zM8.5 9.5V7m15 2.5V7"/>',
     "place-stmaergen": '<path d="M9.5 26c0-5 1.5-9 4.5-12.5L13 8l3.5 3c4.5.5 8 3.5 9 7.5l-2.5 2-4-2c-1.5 2.5-1.5 5 0 7.5"/><circle cx="19" cy="14.5" r=".6" fill="currentColor"/>',
