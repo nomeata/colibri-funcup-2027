@@ -24,6 +24,18 @@ places = [
     Place("muenster", "Freiburger Münster", 47.99555, 7.85292, 375),
     Place("feldberg", "Feldberg", 47.87370, 8.00410, 500),
     Place("kandel", "Kandel", 48.06255, 8.01132, 500),
+    Place("belchen", "Belchen", 47.82249, 7.83300, 500),
+    Place("blauen", "Blauen", 47.77733, 7.70124, 500),
+    Place("schoenberg", "Schönberg", 47.95471, 7.80550, 400),
+    Place("schneeburg", "Schneeburg", 47.96063, 7.79803, 250),
+    Place("notschrei", "Notschrei", 47.87626, 7.90965, 400),
+    Place("horben", "Horben", 47.93522, 7.85832, 400),
+    Place("luisenhoehe", "Luisenhöhe", 47.94649, 7.85561, 250),
+    Place("dreisamstadion", "Dreisamstadion", 47.98893, 7.89299, 250),
+    Place("stpeter", "St. Peter", 48.01610, 8.03180, 400),
+    Place("stmaergen", "St. Märgen", 48.00621, 8.09190, 400),
+    Place("staufen", "Staufen", 47.88159, 7.73185, 400),
+    Place("ravenna", "Ravennaschlucht", 47.91736, 8.07439, 300),
 ]
 
 def fingerprint():

@@ -54,6 +54,18 @@ GLYPHS = {
     "place-rosskopf": '<path d="m16 14-1.2 12h2.4z"/><circle cx="16" cy="12.5" r="1.4"/><path d="M16 11V4m1.3 9.3 6 3.5m-8.6-3.5-6 3.5"/>',
     "place-muenster": '<path d="M16 3.5 19 13v13h-6V13zM13 19H8.5v7H13m6-7h4.5v7H19"/><path d="M16 14.5v3"/>',
     "place-feldberg": '<path d="M4 25.5c4-7 8-10 12-10s8 3 12 10"/><path d="M14.5 15.7V7.5h3v8.2M14 7.5h4"/>',
+    "place-belchen": '<path d="M4 25.5c5-2 6-12.5 12-12.5s7 10.5 12 12.5"/><path d="M16 13V7m-2.2 2.2h4.4"/>',
+    "place-blauen": '<path d="M4 25.5 12.5 15l3.5 3.5 3-3 9 10"/><path d="M19 15.5V5.5m-2.5 10 2.5-10 2.5 10m-4-4.5h3"/>',
+    "place-schoenberg": '<path d="M4 25.5c3-6.5 7-9.5 12-9.5s9 3 12 9.5"/><path d="M16 16v-3"/><circle cx="16" cy="9.5" r="3.2"/>',
+    "place-schneeburg": '<path d="M9.5 26V10.5l2.5 2 2.5-3 2.5 3 2-2.5 1.5 1.5 2-1.5V26z"/><path d="M14 26v-4a2 2 0 0 1 4 0v4M14 15.5h1"/>',
+    "place-notschrei": '<path d="M3.5 20c3-6.5 5.5-9 8.5-9s3 5 4 5 1-5 4-5 5.5 2.5 8.5 9"/><path d="m11.5 27 3-7m6 7-3-7"/>',
+    "place-horben": '<path d="M5 26v-8.5l5-5 5 5V26M15 26v-6.5l6-5.5 6 5.5V26M4 26h24"/><path d="M8.5 26v-4h3v4"/>',
+    "place-luisenhoehe": '<path d="M4.5 26v-7l4-6.5h3.5m15.5 13.5v-7l-4-6.5H20M3 26h26"/><path d="M10 26v-8l6-11 6 11v8"/><path d="M14 15.5h4m-4 5h4m-12 0h1.5m17 0H26"/>',
+    "place-dreisamstadion": '<ellipse cx="16" cy="16.5" rx="12" ry="8"/><rect x="10" y="12.5" width="12" height="8" rx="1"/><path d="M16 12.5v8"/>',
+    "place-stpeter": '<path d="M6.5 26V15h4v11m11 0V15h4v11M10.5 26v-7l5.5-4 5.5 4v7M4.5 26h23"/><path d="M8.5 15c-2-1.5-1.8-3.8 0-5.5 1.8 1.7 2 4 0 5.5zm15 0c-2-1.5-1.8-3.8 0-5.5 1.8 1.7 2 4 0 5.5zM8.5 9.5V7m15 2.5V7"/>',
+    "place-stmaergen": '<path d="M9.5 26c0-5 1.5-9 4.5-12.5L13 8l3.5 3c4.5.5 8 3.5 9 7.5l-2.5 2-4-2c-1.5 2.5-1.5 5 0 7.5"/><circle cx="19" cy="14.5" r=".6" fill="currentColor"/>',
+    "place-staufen": '<rect x="5.5" y="8" width="21" height="17.5" rx="1"/><path d="M5.5 14h6m7 0h8M5.5 20h4.5m8.5 0h8M11 8v6m10 0v6m-6 0v5.5"/><path d="m16.5 8-2.5 6 3.5 3-3 3.5 2 5"/>',
+    "place-ravenna": '<path d="M3 11h26"/><path d="M4.5 26V11m23 15V11M4.5 26V18a3.8 3.8 0 0 1 7.6 0v8m0-8a3.9 3.9 0 0 1 7.8 0v8m0-8a3.8 3.8 0 0 1 7.6 0"/>',
     "place-kandel": '<path d="M4.5 25.5 16 12l11.5 13.5"/><path d="M16 12V4.5m-2.5 2.5h5"/>',
 }
 
