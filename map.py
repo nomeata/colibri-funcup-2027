@@ -89,12 +89,6 @@ def sector_centers():
     return {name: (sum(p[0] for p in ps) / len(ps), sum(p[1] for p in ps) / len(ps))
             for name, ps in sektoren.polygons()}
 
-# Takeoff and the most common landing spot (from the tracks) of each takeoff site
-USUAL_SPOTS = {
-    "Schauinsland": (config.SCHAUI, (47.9340, 7.8650)),
-    "Lindenberg": ((47.9990, 8.0070), (47.9915, 8.0105)),
-}
-
 # Clusters show the number of achievements, not of pins
 CLUSTER_ICON = """
 function(cluster) {
@@ -138,7 +132,7 @@ def pilot_badges(pilot):
     """
     The achievements the pilot earned this season, as pins on the map: at
     a place that fits the achievement, or else at the point of the flight
-    furthest away from the usual takeoff and landing. One pin per flight and
+    furthest away from the Schauinsland takeoff and landing. One pin per flight and
     location.
     """
     centers = sector_centers()
@@ -153,9 +147,9 @@ def pilot_badges(pilot):
                     tracks[f.id] = igc.parse(fh)
         return tracks[f.id]
 
-    def furthest(f, t):
-        # away from the usual takeoff and landing, where all tracks are
-        a, b = USUAL_SPOTS[f.meta['TakeoffWaypointName']]
+    def furthest(t):
+        # away from the Schauinsland takeoff and landing, where most tracks are
+        a, b = config.SCHAUI, config.SCHAUI_LANDING
         d = lambda p, q: (p['lat'] - q[0])**2 + ((p['lon'] - q[1]) * 0.67)**2
         return max(t, key=lambda p: min(d(p, a), d(p, b)))
 
@@ -179,7 +173,7 @@ def pilot_badges(pilot):
             h, s = min(f.low_save_points(), key=lambda ht: ht[1])
             p = min(t, key=lambda p: abs(p['time'] - t[0]['time'] - s))
         else:
-            p = furthest(f, t)
+            p = furthest(t)
         return (round(p['lat'], 5), round(p['lon'], 5))
 
     for a, u in pilot.this_season:

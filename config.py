@@ -26,5 +26,7 @@ NEWCOMER_SHARE = 0.6
 
 # Home base, for maps
 SCHAUI = (47.90982, 7.88921)
+# the official landing field (from the club's map)
+SCHAUI_LANDING = (47.93329, 7.86509)
 
 GITHUB_URL = "https://github.com/nomeata/colibri-funcup-2027"

@@ -27,6 +27,13 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 </section>
 
 <section>
+<figure>
+<iframe src="map{{ p.pid }}.html" style="width:100%; aspect-ratio: 16/9;"></iframe>
+<figcaption><a href="map{{ p.pid }}.html">Vollbild</a>. Alle Flüge und erflogenen Sektoren von {{ p.name }} in dieser Saison. Gelb sind die Sektoren, in die {{ p.name }} dieses Jahr als Erste(r) geflogen ist, dazu die neuen Abzeichen der Saison: am passenden Ort, sonst am Punkt des Flugs, der am weitesten von Start- und Landeplatz am Schauinsland weg ist. Zahlen fassen mehrere Abzeichen zusammen und gehen per Klick auf.</figcaption>
+</figure>
+</section>
+
+<section>
 <div class="tabs-css">
 <input type="radio" id="main-ach" name="main" checked/><label for="main-ach">Abzeichen</label>
 <div class="panel">
@@ -143,13 +150,6 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 </table>
 </div>
 
-<input type="radio" id="main-map" name="main"/><label for="main-map">Karte</label>
-<div class="panel">
-<figure>
-<iframe src="map{{ p.pid }}.html" loading="lazy" style="width:100%; aspect-ratio: 16/9;"></iframe>
-<figcaption><a href="map{{ p.pid }}.html">Vollbild</a>. Alle Flüge und erflogenen Sektoren von {{ p.name }} in dieser Saison. Gelb sind die Sektoren, in die {{ p.name }} dieses Jahr als Erste(r) geflogen ist, dazu die neuen Abzeichen der Saison: am passenden Ort, sonst am Punkt des Flugs, der am weitesten vom Startplatz und vom Landeplatz weg ist. Zahlen fassen mehrere Abzeichen zusammen und gehen per Klick auf.</figcaption>
-</figure>
-</div>
 </div>
 </section>
 

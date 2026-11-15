@@ -311,7 +311,7 @@ groups = [
         "#37474f",
         [
             ("lowsave", "Low Save",
-             "Nach 500 m Höhenverlust unter 100 m über Grund, dann wieder 500 m steigen.", "lowsave", None,
+             "Nach 500 m Höhenverlust unter 100 m über Grund, dann wieder 500 m Steigen.", "lowsave", None,
              lambda f: f.low_saves() > 0),
             ("fahrstuhl", "Fahrstuhl", "Mindestens 5 m/s Steigen.", "elevator", None,
              lambda f: (f.meta['MaxClimb'] or 0) >= 5),
