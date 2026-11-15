@@ -3,8 +3,8 @@
 {% block h1 %}Colibri Funcup {{ season }} – Alle Abzeichen{% endblock %}
 
 {% block style %}
-table.catalog { table-layout: fixed; min-width: 40em; }
-table.catalog td:last-child { overflow: hidden; text-overflow: ellipsis; }
+table.catalog { table-layout: fixed; min-width: 36em; }
+table.catalog td:last-child { white-space: normal; }
 {% endblock %}
 
 {% block content %}
@@ -17,7 +17,7 @@ Hier sind alle Abzeichen, die man erfliegen kann, mit den genauen Regeln. Gezäh
 Bei Abzeichen mit Stufen (<strong>{{ tiers|join(", ") }}</strong>) bekommt ein Flug immer nur die höchste erreichte Stufe; die anderen Stufen kann man dann mit anderen Flügen erfliegen.
 </p>
 <p>
-Zu jedem Abzeichen steht dabei, wie viele Piloten es schon aus früheren Saisons haben, und wie viele es diese Saison neu erflogen haben.
+Zu jedem Abzeichen steht dabei, wie viele Piloten es schon aus früheren Saisons haben, wie viele es diese Saison neu erflogen haben, und wer zuerst.
 </p>
 <p>
 Abschnitte:
@@ -39,16 +39,7 @@ Abschnitte:
 
 <div style="overflow-x:auto">
 <table class="striped catalog">
-<colgroup><col style="width:4.5em"/><col/><col style="width:5em"/><col style="width:4em"/><col style="width:11em"/></colgroup>
-<thead>
-<tr>
-<th></th>
-<th></th>
-<th class="text-right">Früher</th>
-<th class="text-right">Neu</th>
-<th>Zuerst</th>
-</tr>
-</thead>
+<colgroup><col style="width:4.5em"/><col/><col style="width:15em"/></colgroup>
 <tbody>
 {% for a in g.achievements %}
 {% set c = catalog[a.id] %}
@@ -56,9 +47,14 @@ Abschnitte:
 <td>{{ icon(a, "big") }}</td>
 <td class="wrap"><strong>{{ a.title }}</strong>{% if a.tier is not none %} <span class="desc">({{ tiers[a.tier] }})</span>{% endif %}<br/>
 <span class="desc">{{ a.description }}</span></td>
-<td class="text-right">{{ c.before or "" }}</td>
-<td class="text-right">{{ c.new or "" }}</td>
-<td>{% if c.first %}<a href="pilot{{ c.first.pid }}.html">{{ c.first.name }}</a>{% endif %}</td>
+<td class="text-right">
+{%- if c.before or c.new -%}
+{{ c.before }} früher, <strong>{{ c.new }} neu</strong>
+{%- else -%}
+<span class="desc">noch niemand</span>
+{%- endif -%}
+{%- if c.first %}<br/><span class="desc">zuerst:</span> <a href="pilot{{ c.first.pid }}.html" style="white-space:nowrap">{{ c.first.name }}</a>{% endif -%}
+</td>
 </tr>
 {% endfor %}
 </tbody></table>
