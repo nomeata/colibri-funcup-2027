@@ -4,7 +4,8 @@
 #   _out/map.html        the sectors reached this season, and the places
 #   _out/orte.html       only the places
 #   _out/map_all.html    all tracks of the season
-#   _out/map<pid>.html   the tracks and sectors of one pilot in this season
+#   _out/map<pid>.html   the tracks and sectors of one pilot in this season,
+#                        with a halo around those the pilot was the first in
 #
 # Pass pilot ids (or "map", "orte", "all") as arguments to write only these.
 
@@ -19,6 +20,7 @@ import folium
 import config
 import igc
 import sektoren
+import website
 from places import places
 
 SECTORS = sektoren.geojson()
@@ -63,10 +65,20 @@ def sectors_of(flights):
             seen.update(a['sektoren'])
     return seen
 
-def add_own_sectors(m, seen):
+def add_own_sectors(m, seen, pioneered=()):
     layer = folium.FeatureGroup(name="Sektoren").add_to(m)
+    if pioneered:
+        # a yellow glow below the sector outline
+        folium.GeoJson(
+            data={**SECTORS, "features": [f for f in SECTORS["features"] if f["id"] in pioneered]},
+            style_function=lambda feature: {'weight': 10, 'color': '#ffd600', 'opacity': 0.7,
+                                            'fillColor': '#ffd600', 'fillOpacity': 0.35},
+            interactive=False,
+        ).add_to(layer)
+    features = [{**f, "properties": {"name": f["id"] + (": als Erste(r) des Jahres" if f["id"] in pioneered else "")}}
+                for f in SECTORS["features"] if f["id"] in seen]
     folium.GeoJson(
-        data={**SECTORS, "features": [f for f in SECTORS["features"] if f["id"] in seen]},
+        data={**SECTORS, "features": features},
         style_function=lambda feature: {'weight': 2, 'color': '#3388ff', 'fillOpacity': 0.15},
         tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False),
     ).add_to(layer)
@@ -102,13 +114,13 @@ def read_track(id, step=1):
         track = igc.parse(f)
     return [(round(p['lat'], 5), round(p['lon'], 5)) for p in track[::step]]
 
-def write_map(outfile, flights, step=1, labels=False, sectors=None, fit_places=False):
+def write_map(outfile, flights, step=1, labels=False, sectors=None, fit_places=False, pioneered=()):
     print(f"Writing {outfile}")
     m = base_map()
     if fit_places:
         m.fit_bounds([(p.lat, p.lon) for p in places], padding=(20, 20))
     if sectors == "own":
-        add_own_sectors(m, sectors_of(flights))
+        add_own_sectors(m, sectors_of(flights), pioneered)
     elif sectors == "heatmap":
         add_sector_heatmap(m, flights)
         flights = []
@@ -132,10 +144,16 @@ def main():
     for f in season_flights:
         by_pilot.setdefault(str(f['FKPilot']), []).append(f)
 
+    # sectors each pilot was the first in this year
+    pioneered = {}
+    for f in website.load_flights():
+        if website.in_season(f):
+            pioneered.setdefault(f.pid, set()).update(f.pioneer_sectors)
+
     only = sys.argv[1:]
     for pid, flights in by_pilot.items():
         if not only or pid in only:
-            write_map(f"_out/map{pid}.html", flights, sectors="own")
+            write_map(f"_out/map{pid}.html", flights, sectors="own", pioneered=pioneered.get(pid, set()))
     if not only or "map" in only:
         write_map("_out/map.html", season_flights, labels=True, sectors="heatmap")
     if not only or "orte" in only:

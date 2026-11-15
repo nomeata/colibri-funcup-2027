@@ -87,6 +87,7 @@ class Flight:
         self.date = self.start.date()
         # set by prepare()
         self.pioneer_sectors = []
+        self.first_of_year = False
 
     @property
     def duration(self):
@@ -272,7 +273,7 @@ groups = [
         "Alle Orte sind auf der Karte eingezeichnet.",
         "#6d4c41",
         [(p.id, p.name, f"Bis auf {p.radius} m heranfliegen.", "place-" + p.id, None,
-          (lambda p: lambda f: f.reached(p))(p), p.description)
+          (lambda p: lambda f: f.reached(p))(p))
          for p in places],
         {p.id: (lambda p: lambda f: f"bis auf {f.a['place_distance'][p.id]} m")(p) for p in places},
     ),
@@ -328,6 +329,10 @@ groups = [
              "Als Erster des Jahres in einen Sektor fliegen.", "flag", None,
              lambda f: bool(f.pioneer_sectors),
              "Die Sektoren sind auf der Karte auf der Startseite."),
+            ("erster", "Erster!",
+             "Der erste Flug des Jahres.", "podium", None,
+             lambda f: f.first_of_year,
+             "Unter allen Flügen im Funcup, also der Colibris am Schauinsland und Lindenberg."),
             ("hike", "Hike & Fly",
              "Start am Schauinsland, „hike“ im eigenen Kommentar.", "hike", None,
              lambda f: f.is_hike),
@@ -391,9 +396,13 @@ by_id = {a.id: a for a in all_achievements}
 
 def prepare(flights):
     """
-    Achievements that depend on other flights: who was first in a sector,
-    per calendar year. Expects the flights sorted by start time.
+    Achievements that depend on other flights: who was first in a sector, and
+    who flew first at all, per calendar year. Expects the flights sorted by start time.
     """
+    first = {}
+    for f in flights:
+        first.setdefault(f.date.year, f.start)
+        f.first_of_year = f.start == first[f.date.year]
     seen = {}
     for f in flights:
         year_seen = seen.setdefault(f.date.year, set())

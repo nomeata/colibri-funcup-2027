@@ -9,8 +9,7 @@
 {% endmacro %}
 
 {% macro achievement_cell(a) %}
-<td class="wrap"><a href="abzeichen.html#a-{{ a.id }}" title="Zum Abzeichen in der Übersicht"><strong>{{ a.title }}</strong></a>
-{%- if a.tier is not none %} <span class="desc">({{ a.group.name }}, {{ tiers[a.tier] }})</span>{% endif %}<br/>
+<td class="wrap"><a href="abzeichen.html#a-{{ a.id }}" title="Zum Abzeichen in der Übersicht"><strong>{{ a.title }}</strong></a><br/>
 <span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span></td>
 {% endmacro %}
 
@@ -148,7 +147,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <div class="panel">
 <figure>
 <iframe src="map{{ p.pid }}.html" loading="lazy" style="width:100%; aspect-ratio: 16/9;"></iframe>
-<figcaption><a href="map{{ p.pid }}.html">Vollbild</a>. Alle Flüge und erflogenen Sektoren von {{ p.name }} in dieser Saison</figcaption>
+<figcaption><a href="map{{ p.pid }}.html">Vollbild</a>. Alle Flüge und erflogenen Sektoren von {{ p.name }} in dieser Saison. Gelb leuchten die Sektoren, in die {{ p.name }} dieses Jahr als Erste(r) geflogen ist.</figcaption>
 </figure>
 </div>
 </div>
