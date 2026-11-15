@@ -102,6 +102,7 @@ class Flight:
         self.first_of_year = False
         self.alone_that_day = False
         self.streak_start = self.date  # first of the days in a row with flights, up to this one
+        self.first_that_day = True  # the pilot's first flight that day
 
     @property
     def duration(self):
@@ -225,6 +226,12 @@ def fmt_list(xs):
 
 def fmt_km(km):
     return f"{km} km"
+
+# Platin: one more than the longest streak so far (11 days, in 2023)
+STREAK_DAYS = [2, 3, 5, 7, 12]
+
+def streak_days(f):
+    return (f.date - f.streak_start).days + 1
 
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
           "August", "September", "Oktober", "November", "Dezember"]
@@ -425,8 +432,9 @@ groups = [
         "Mehrere Tage hintereinander fliegen. Es zählen nur die Flüge hier, also vom Schauinsland und vom Lindenberg.",
         "#00897b",
         "streak",
-        lambda f: (f.date - f.streak_start).days + 1,
-        [2, 3, 5, 7, 10],
+        # only the day a tier is reached, not again on the following days
+        lambda f: streak_days(f) if f.first_that_day and streak_days(f) in STREAK_DAYS else None,
+        STREAK_DAYS,
         ["Gleich nochmal", "Hattrick", "Flugwoche", "Volle Woche", "Dauerbrenner"],
         lambda t: f"An {t} Tagen hintereinander fliegen.",
         lambda f: f"{f.streak_start:%d.%m.} bis {f.date:%d.%m.}",
@@ -469,6 +477,7 @@ def prepare(flights):
         prev = last.get(f.pid)
         if prev and (f.date - prev.date).days <= 1:
             f.streak_start = prev.streak_start
+        f.first_that_day = not (prev and prev.date == f.date)
         last[f.pid] = f
 
 def evaluate(flight):
