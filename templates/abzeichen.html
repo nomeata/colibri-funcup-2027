@@ -65,7 +65,7 @@ Zu jedem Abzeichen steht dabei, wie viele Piloten es schon aus früheren Saisons
 <tr>
 <td>{{ icon(a, "big") }}</td>
 <td class="wrap"><strong>{{ a.title }}</strong>{% if a.tier is not none %} <span class="desc">({{ tiers[a.tier] }})</span>{% endif %}<br/>
-<span class="desc">{{ a.description }}</span></td>
+<span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span></td>
 <td class="text-right">
 {%- if c.before or c.new -%}
 {{ c.before }} früher, <strong>{{ c.new }} neu</strong>

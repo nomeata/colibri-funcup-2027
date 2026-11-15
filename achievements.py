@@ -25,6 +25,7 @@ class Achievement:
     glyph: str              # see icons.py
     tier: int | None = None  # index into TIERS, for tiered groups
     label: str | None = None  # short text drawn into the icon
+    note: str | None = None   # details beyond the (short) rule in the description
 
 @dataclass
 class Group:
@@ -58,8 +59,9 @@ class SimpleGroup(Group):
     def __init__(self, id, name, description, color, items):
         super().__init__(id, name, description, color)
         self.predicates = {}
-        for (aid, title, desc, glyph, label, pred) in items:
-            a = Achievement(f"{id}-{aid}", self, title, desc, glyph, label=label)
+        for (aid, title, desc, glyph, label, pred, *note) in items:
+            a = Achievement(f"{id}-{aid}", self, title, desc, glyph, label=label,
+                            note=note[0] if note else None)
             self.achievements.append(a)
             self.predicates[a.id] = pred
 
@@ -195,7 +197,7 @@ def task_group(id, name, kind, color, glyph, thresholds, titles, what):
         color, glyph,
         lambda f: f.task_km(kind),
         thresholds, titles,
-        lambda t: f"{what[0].upper()}{what[1:]} von mindestens {fmt_km(t)}.",
+        lambda t: f"{what[0].upper()}{what[1:]} ab {fmt_km(t)}.",
     )
 
 groups = [
@@ -207,7 +209,7 @@ groups = [
         lambda f: f.duration,
         [30*60, 60*60, 2*60*60, 4*60*60, 6*60*60],
         ["Halbe Stunde", "Stundenflug", "Zwei Stunden", "Vier Stunden", "Sitzfleisch"],
-        lambda t: f"Ein Flug von mindestens {fmt_duration(t)}.",
+        lambda t: f"Mindestens {fmt_duration(t)} Flugzeit.",
     ),
     TieredGroup(
         "hoehe", "Höhe",
@@ -217,7 +219,7 @@ groups = [
         lambda f: f.max_alt,
         [1500, 1900, 2250, 2600, 3000],
         ["Über dem Gipfel", "Höhenluft", "Wolkenkratzer", "Dünne Luft", "Dreitausender"],
-        lambda t: f"Mindestens {t} m hoch fliegen.",
+        lambda t: f"Mindestens {t} m hoch.",
     ),
     TieredGroup(
         "hoehenmeter", "Höhenmeter",
@@ -227,7 +229,7 @@ groups = [
         lambda f: f.elevation_gain if f.a else None,
         [1000, 2000, 4000, 7000, 10000],
         ["Tausender", "Zweitausender", "Höhensammler", "Höhenfresser", "Über den Everest"],
-        lambda t: f"Insgesamt mindestens {t} Höhenmeter erkurbeln.",
+        lambda t: f"Mindestens {t} Höhenmeter.",
     ),
     TieredGroup(
         "thermik", "Thermiken",
@@ -238,7 +240,7 @@ groups = [
         lambda f: f.thermals(300) if f.a else None,
         [1, 2, 5, 10, 15],
         ["Erster Bart", "Doppelpack", "Thermikjäger", "Bartsammler", "Thermikgott"],
-        lambda t: "Mindestens eine Thermik in einem Flug." if t == 1 else f"Mindestens {t} Thermiken in einem Flug.",
+        lambda t: "Mindestens eine Thermik." if t == 1 else f"Mindestens {t} Thermiken.",
     ),
     task_group("strecke", "Freie Strecke", "FREE_FLIGHT", "#c62828", "line",
                [10, 20, 50, 75, 100],
@@ -258,8 +260,8 @@ groups = [
         "Man muss mit dem Track innerhalb des angegebenen Radius um den Ort fliegen (die Höhe ist egal). "
         "Alle Orte sind auf der Karte eingezeichnet.",
         "#6d4c41",
-        [(p.id, p.name, f"{p.description} (Radius {p.radius} m)", "place-" + p.id, None,
-          (lambda p: lambda f: f.reached(p))(p))
+        [(p.id, p.name, f"Bis auf {p.radius} m heranfliegen.", "place-" + p.id, None,
+          (lambda p: lambda f: f.reached(p))(p), p.description)
          for p in places],
     ),
     SimpleGroup(
@@ -272,7 +274,7 @@ groups = [
             ("rechts", "Rechtsdreher", "Mindestens 30 Kreise, alle nach rechts.", "turn-right", None,
              lambda f: sum(f.turns) >= 30 and f.turns[0] == 0),
             ("ausgeglichen", "Ausgeglichen",
-             "Mindestens 30 Kreise, und links und rechts unterscheiden sich um höchstens 10%.", "turn-both", None,
+             "Mindestens 30 Kreise, links und rechts höchstens 10% Unterschied.", "turn-both", None,
              lambda f: sum(f.turns) >= 30 and abs(f.turns[0] - f.turns[1]) <= 0.1 * sum(f.turns)),
         ],
     ),
@@ -282,28 +284,28 @@ groups = [
         "#37474f",
         [
             ("lowsave", "Low Save",
-             "Ein Low Save: Nach mindestens 500 m Höhenverlust weniger als 100 m über Grund, "
-             "und danach wieder mindestens 500 m steigen.", "lowsave", None,
+             "Nach 500 m Höhenverlust unter 100 m über Grund, dann wieder 500 m steigen.", "lowsave", None,
              lambda f: f.low_saves() > 0),
-            ("fahrstuhl", "Fahrstuhl", "Mindestens 5 m/s Steigen (laut DHV-XC).", "elevator", None,
+            ("fahrstuhl", "Fahrstuhl", "Mindestens 5 m/s Steigen.", "elevator", None,
              lambda f: (f.meta['MaxClimb'] or 0) >= 5),
-            ("spiraler", "Spiraler", "Mindestens 5 m/s Sinken (laut DHV-XC).", "spiral", None,
+            ("spiraler", "Spiraler", "Mindestens 5 m/s Sinken.", "spiral", None,
              lambda f: (f.meta['MinClimb'] or 0) <= -5),
             ("gleiter", "Langer Gleiter",
-             "Mindestens 15 Minuten fliegen, ohne einen einzigen Kreis "
-             "(Kreise im Landeanflug unter 200 m über Grund zählen nicht).", "glider", None,
-             lambda f: f.duration >= 15*60 and f.a is not None and f.circles == 0),
+             "Mindestens 15 Minuten ohne einen Kreis.", "glider", None,
+             lambda f: f.duration >= 15*60 and f.a is not None and f.circles == 0,
+             "Kreise im Landeanflug (unter 200 m über Grund, nach dem letzten Steigen) zählen nicht."),
             ("weitergleiter", "Weiter Gleiter",
-             "Mindestens 7 km weit vom Startplatz weg fliegen, ohne einen einzigen Kreis "
-             "(Kreise im Landeanflug unter 200 m über Grund zählen nicht). Reicht für die Wonnhalde.", "glide-far", None,
-             lambda f: f.a is not None and f.a['max_dist_takeoff'] >= 7000 and f.circles == 0),
+             "Mindestens 7 km vom Start weg, ohne einen Kreis.", "glide-far", None,
+             lambda f: f.a is not None and f.a['max_dist_takeoff'] >= 7000 and f.circles == 0,
+             "Kreise im Landeanflug (unter 200 m über Grund, nach dem letzten Steigen) zählen nicht."),
             ("pionier", "Pionier",
-             "Als erster Pilot des Jahres in einen Sektor fliegen (siehe Karte auf der Startseite).", "flag", None,
-             lambda f: bool(f.pioneer_sectors)),
+             "Als Erster des Jahres in einen Sektor fliegen.", "flag", None,
+             lambda f: bool(f.pioneer_sectors),
+             "Die Sektoren sind auf der Karte auf der Startseite."),
             ("hike", "Hike & Fly",
-             "Start am Schauinsland, und im eigenen Kommentar zum Flug steht „hike“.", "hike", None,
+             "Start am Schauinsland, „hike“ im eigenen Kommentar.", "hike", None,
              lambda f: f.is_hike),
-            ("fotos", "Fotograf", "Ein Flug mit Fotos im DHV-XC.", "camera", None,
+            ("fotos", "Fotograf", "Fotos im DHV-XC.", "camera", None,
              lambda f: f.has_photos),
         ],
     ),
@@ -335,7 +337,7 @@ groups = [
         "wochentag", "Wochentage",
         "Der Tag des Fluges.",
         "#00897b",
-        [(str(i+1), WEEKDAY_TITLES[i], f"Ein Flug an einem {WEEKDAYS[i]}.", "calendar", WEEKDAYS[i][:2],
+        [(str(i+1), WEEKDAY_TITLES[i], f"An einem {WEEKDAYS[i]}.", "calendar", WEEKDAYS[i][:2],
           (lambda i: lambda f: f.date.weekday() == i)(i))
          for i in range(7)],
     ),
@@ -343,7 +345,7 @@ groups = [
         "monat", "Monate",
         "Der Monat des Fluges.",
         "#546e7a",
-        [(str(i+1), MONTHS[i], f"Ein Flug im {MONTHS[i]}.", "calendar", str(i + 1),
+        [(str(i+1), MONTHS[i], f"Im {MONTHS[i]}.", "calendar", str(i + 1),
           (lambda i: lambda f: f.date.month == i + 1)(i))
          for i in range(12)],
     ),

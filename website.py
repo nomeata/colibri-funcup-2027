@@ -41,6 +41,7 @@ def pretty_date(d, with_year=False):
 env.filters['duration'] = pretty_duration
 env.filters['date'] = pretty_date
 env.globals['icon'] = icons.icon
+env.globals['tooltip'] = icons.tooltip
 env.globals['tiers'] = achievements.TIERS
 env.globals['config'] = config
 

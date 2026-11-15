@@ -10,7 +10,7 @@
 {% macro achievement_cell(a) %}
 <td class="wrap"><strong>{{ a.title }}</strong>
 {%- if a.tier is not none %} <span class="desc">({{ a.group.name }}, {{ tiers[a.tier] }})</span>{% endif %}<br/>
-<span class="desc">{{ a.description }}</span></td>
+<span class="desc">{{ a.description }}{% if a.note %} {{ a.note }}{% endif %}</span></td>
 {% endmacro %}
 
 {% block content %}
@@ -113,7 +113,7 @@ und hat <strong>{{ p.score }}</strong> neue Abzeichen erflogen.
 <td class="text-right"><a href="{{ f.url }}">{{ f.km }} km, {{ f.points }} pt.</a></td>
 <td class="strip">
 {%- for a, new in f.achievements -%}
-<a href="#a-{{ a.id }}">{{ icon(a, "small" if new else "small old", (a.title ~ (" (" ~ tiers[a.tier] ~ ")" if a.tier is not none else "")) ~ (" – neu!" if new else " – schon gehabt")) }}</a>
+<a href="#a-{{ a.id }}">{{ icon(a, "small" if new else "small old", tooltip(a) ~ (" Neu!" if new else " Schon vorher erflogen.")) }}</a>
 {%- endfor -%}
 </td>
 </tr>

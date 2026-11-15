@@ -22,7 +22,7 @@
 <td class="text-right"><strong>{{ p.score }}</strong></td>
 <td class="strip">
 {%- for a, u in p.this_season -%}
-<a href="pilot{{ p.pid }}.html#a-{{ a.id }}">{{ icon(a, "small", a.title ~ (" (" ~ tiers[a.tier] ~ ")" if a.tier is not none else "")) }}</a>
+<a href="pilot{{ p.pid }}.html#a-{{ a.id }}">{{ icon(a, "small") }}</a>
 {%- endfor -%}
 </td>
 </tr>

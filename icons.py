@@ -99,7 +99,7 @@ def sprite():
 def tooltip(a):
     t = a.title
     if a.tier is not None:
-        t = f"{a.title} ({a.group.name}, {achievements.TIERS[a.tier]})"
+        t = f"{a.title} ({achievements.TIERS[a.tier]})"
     return f"{t}: {a.description}"
 
 def icon(a, cls="", title=None):
