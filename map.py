@@ -126,15 +126,15 @@ def pilot_badges(pilot, flights):
         if f:
             badges.append((a, (p.lat, p.lon), f"{a.title}: {when(f)}"))
 
+    # the first low save of the season
     lowsave = achievements.by_id["besonderes-lowsave"]
-    for f in flights:
-        points = f.low_save_points()
-        if points and os.path.exists(f"_flights/{f.id}.igc.gz"):
-            with gzip.open(f"_flights/{f.id}.igc.gz") as fh:
-                track = igc.parse(fh)
-            for h, t in points:
-                p = min(track, key=lambda p: abs(p['time'] - track[0]['time'] - t))
-                badges.append((lowsave, (p['lat'], p['lon']), f"{lowsave.title}: {h} m über Grund, {when(f)}"))
+    f = next((f for f in flights if f.low_saves()), None)
+    if f and os.path.exists(f"_flights/{f.id}.igc.gz"):
+        with gzip.open(f"_flights/{f.id}.igc.gz") as fh:
+            track = igc.parse(fh)
+        h, t = min(f.low_save_points(), key=lambda ht: ht[1])
+        p = min(track, key=lambda p: abs(p['time'] - track[0]['time'] - t))
+        badges.append((lowsave, (p['lat'], p['lon']), f"{lowsave.title}: {h} m über Grund, {when(f)}"))
     return badges
 
 def blues(x):
