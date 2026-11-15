@@ -149,17 +149,8 @@ class Flight:
 
     @property
     def circles(self):
-        """
-        Number of circles, not counting landing circles: those below 200 m
-        above ground after the last climb.
-        """
-        if not self.a:
-            return 0
-        ex = self.a['extrema']
-        tops = [ex[i][0] for i in range(1, len(ex)) if ex[i][1] > ex[i-1][1]]
-        last_climb = tops[-1] if tops else 0
-        return sum(1 for (t, _, h) in self.a['circles']
-                   if not (h is not None and h < 200 and t >= last_climb))
+        """Number of circles, not counting landing circles (see analyze.py)."""
+        return sum(self.turns)
 
     @property
     def sektoren(self):
@@ -287,7 +278,8 @@ groups = [
     ),
     SimpleGroup(
         "kreise", "Kreise",
-        "Gezählt werden volle Kreise, ab 30 Kreisen in einem Flug.",
+        "Gezählt werden volle Kreise, ab 30 Kreisen in einem Flug. "
+        "Kreise im Landeanflug (unter 200 m über Grund, nach dem letzten Steigen) zählen nicht.",
         "#4527a0",
         [
             ("links", "Linksdreher", "Mindestens 30 Kreise, alle nach links.", "turn-left", None,

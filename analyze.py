@@ -27,6 +27,8 @@ import terrain
 # Hysteresis (meters) of the stored altitude turning points. Coarser
 # turning points (thermals, low saves) are derived from these.
 ZIGZAG_HYSTERESIS = 20
+# Circles below this height above ground after the last climb are landing circles
+LANDING_HEIGHT = 200
 
 ANALYSIS_FILES = ["analyze.py", "igc.py", "kreise.py", "terrain.py", "sektoren.py"]
 
@@ -115,24 +117,32 @@ def analyze(track):
             offset = 0.0
         agl = alt - offset - ground
 
-    # Circles: time (s since start), direction (+1 left, -1 right), height above ground
-    index = {int(tt): i for i, tt in enumerate(t)}
-    circles = []
-    for (tt, d) in turns['events']:
-        h = agl[index[tt]]
-        circles.append([int(tt - t[0]), d, None if np.isnan(h) else int(round(h))])
-
     # Altitude turning points: time (s since start), altitude, height above ground
     zz = zigzag(alt.tolist(), ZIGZAG_HYSTERESIS)
     extrema = [[int(t[i] - t[0]), int(alt[i]),
                 None if np.isnan(agl[i]) else int(round(agl[i]))]
                for i in zz]
 
+    # Circles: time (s since start), direction (+1 left, -1 right), height
+    # above ground, and whether it is a landing circle: below
+    # LANDING_HEIGHT above ground after the last climb.
+    tops = [extrema[i][0] for i in range(1, len(extrema)) if extrema[i][1] > extrema[i-1][1]]
+    last_climb = tops[-1] if tops else 0
+    index = {int(tt): i for i, tt in enumerate(t)}
+    circles = []
+    for (tt, d) in turns['events']:
+        h = agl[index[tt]]
+        h = None if np.isnan(h) else int(round(h))
+        landing = bool(h is not None and h < LANDING_HEIGHT and tt - t[0] >= last_climb)
+        circles.append([int(tt - t[0]), d, h, landing])
+
     return {
         'points': len(track),
         'duration': int(t[-1] - t[0]),
-        'left_turns': turns['left_turns'],
-        'right_turns': turns['right_turns'],
+        # without landing circles
+        'left_turns': sum(1 for c in circles if c[1] > 0 and not c[3]),
+        'right_turns': sum(1 for c in circles if c[1] < 0 and not c[3]),
+        'landing_turns': sum(1 for c in circles if c[3]),
         'max_alt': int(alt.max()),
         'min_alt': int(alt.min()),
         'ground_offset': None if offset is None else round(offset),
