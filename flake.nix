@@ -1,35 +1,61 @@
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-23.05";
-  outputs = { self, nixpkgs }:
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+
+  outputs =
+    { self, nixpkgs }:
     let
-      system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; };
-    in
-    { devShell.${system} = pkgs.stdenv.mkDerivation rec {
-      name = "env";
-      buildInputs = with pkgs; [
-        gdal
-        gpsbabel
-        python3
-        python3Packages.ipython
-        python3Packages.pandas
-        python3Packages.folium
-#       python3Packages.shapely
-#       python3Packages.geopy
-        python3Packages.geographiclib
-        python3Packages.snakeviz
-        python3Packages.jinja2
-        python3Packages.numpy
-        ( python3Packages.buildPythonPackage rec {
-          pname = "pyopenair";
-          version = "1.2.0"; # 1.2.0 needs shapely-2
-          propagatedBuildInputs = [ python3Packages.shapely ];
-          src = python3Packages.fetchPypi {
-            inherit pname version;
-            sha256 = "sha256-4GRTxuBx5G3GkKJjq8kysv+powan1MglKsBsIMYeg90=";
-          };
-          doCheck = false;
-        })
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "x86_64-darwin"
+        "aarch64-darwin"
       ];
-   };};
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+    in
+    {
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          python = pkgs.python3.withPackages (ps: [
+            ps.ipython
+            ps.pandas
+            ps.folium
+            #       ps.shapely
+            #       ps.geopy
+            ps.geographiclib
+            ps.snakeviz
+            ps.jinja2
+            ps.numpy
+            # ( ps.buildPythonPackage rec {
+            #   pname = "pyopenair";
+            #   version = "1.2.0"; # 1.2.0 needs shapely-2
+            #   propagatedBuildInputs = [ ps.shapely ];
+            #   pyproject = true;
+            #   build-system = [ ps.setuptools ];
+            #   src = ps.fetchPypi {
+            #     inherit pname version;
+            #     sha256 = "sha256-4GRTxuBx5G3GkKJjq8kysv+powan1MglKsBsIMYeg90=";
+            #   };
+            #   doCheck = false;
+            # })
+          ]);
+        in
+        {
+          default = pkgs.mkShell {
+            packages = [
+              python
+              pkgs.nixfmt
+              pkgs.gdal
+              pkgs.gpsbabel
+            ];
+            shellHook = ''
+              export PYTHONPATH="$PWD/src''${PYTHONPATH:+:$PYTHONPATH}"
+            '';
+          };
+        }
+      );
+
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
+    };
 }
