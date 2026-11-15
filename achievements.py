@@ -362,7 +362,6 @@ groups = [
         [(p.id, p.name, None, "place-" + p.id, None,
           (lambda p: lambda f: f.reached(p))(p))
          for p in places],
-        {p.id: (lambda p: lambda f: f"bis auf {f.a['place_distance'][p.id]} m")(p) for p in places},
     ),
     TieredGroup(
         "ortstour", "Ortstour",
