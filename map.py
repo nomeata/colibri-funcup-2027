@@ -75,8 +75,7 @@ def sectors_of(flights):
 
 def add_own_sectors(m, seen, pioneered=()):
     layer = folium.FeatureGroup(name="Sektoren").add_to(m)
-    features = [{**f, "properties": {"name": f["id"] + (": als Erste(r) des Jahres" if f["id"] in pioneered else ""),
-                                     "pioneer": f["id"] in pioneered}}
+    features = [{**f, "properties": {"pioneer": f["id"] in pioneered}}
                 for f in SECTORS["features"] if f["id"] in seen]
     # pioneered sectors last, so that their border is on top
     features.sort(key=lambda f: f["properties"]["pioneer"])
@@ -86,7 +85,8 @@ def add_own_sectors(m, seen, pioneered=()):
             {'weight': 3, 'color': '#f9a825', 'fillColor': '#ffd600', 'fillOpacity': 0.3}
             if feature['properties']['pioneer'] else
             {'weight': 2, 'color': '#3388ff', 'fillOpacity': 0.15}),
-        tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False),
+        # no tooltip, and do not catch the mouse, which is for the tracks
+        interactive=False,
     ).add_to(layer)
 
 def sector_centers():
