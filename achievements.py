@@ -315,7 +315,7 @@ groups = [
         "clock",
         lambda f: f.duration,
         [30*60, 60*60, 2*60*60, 4*60*60, 6*60*60],
-        ["Halbe Stunde", "Stundenflug", "Zwei Stunden", "Vier Stunden", "Sitzfleisch"],
+        ["Halbe Stunde", "Stundenflug", "Ein Film lang", "Eine Oper lang", "Sitzfleisch"],
         lambda t: f"Mindestens {fmt_duration(t)} Flugzeit.",
         lambda f: fmt_duration(f.duration),
     ),
