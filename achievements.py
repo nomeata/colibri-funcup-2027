@@ -257,9 +257,11 @@ groups = [
             ("lowsave", "Low Save",
              "Nach 500 m Höhenverlust unter 100 m über Grund, dann wieder 500 m Steigen.", "lowsave", None,
              lambda f: f.low_saves() > 0),
-            ("fahrstuhl", "Fahrstuhl hoch", "Mindestens 5 m/s Steigen.", "elevator", None,
+            ("hoch", "Fahrstuhl hoch", "Mindestens 5 m/s Steigen.", "elevator", None,
              lambda f: (f.meta['MaxClimb'] or 0) >= 5),
-            ("spiraler", "Fahrstuhl runter", "Mindestens 10 m/s Sinken.", "elevator-down", None,
+            ("runter", "Fahrstuhl runter", "Mindestens 5 m/s Sinken.", "elevator-down", None,
+             lambda f: (f.meta['MinClimb'] or 0) <= -5),
+            ("spiraler", "Spiraler", "Mindestens 10 m/s Sinken.", "spiral", None,
              lambda f: (f.meta['MinClimb'] or 0) <= -10),
             ("gleiter", "Langer Gleiter",
              "Mindestens 15 Minuten ohne einen Kreis.", "glider", None,
@@ -296,7 +298,8 @@ groups = [
             # the terrain model is not precise to a few meters
             "lowsave": lambda f: (lambda h: f"bis auf {h} m über Grund" if h >= 10 else "fast am Boden")(
                 min(f.low_save_points())[0]),
-            "fahrstuhl": lambda f: f"{fmt_decimal(f.meta['MaxClimb'])} m/s",
+            "hoch": lambda f: f"{fmt_decimal(f.meta['MaxClimb'])} m/s",
+            "runter": lambda f: f"{fmt_decimal(-f.meta['MinClimb'])} m/s",
             "spiraler": lambda f: f"{fmt_decimal(-f.meta['MinClimb'])} m/s",
             "gleiter": lambda f: fmt_duration(f.duration),
             "weitergleiter": lambda f: f"{fmt_decimal(f.a['max_dist_takeoff'] / 1000)} km vom Start",
