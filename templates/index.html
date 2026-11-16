@@ -36,12 +36,11 @@
 
 {% block content %}
 
-<section>
-<figure>
-<iframe src="map.html" style="width:100%; aspect-ratio: 16/9;"></iframe>
-<figcaption>Die in dieser Saison erflogenen Sektoren, und die <a href="abzeichen-orte.html">Orte</a> für die Abzeichen. Geht auch im <a href="map.html">Vollbild</a> und auch <a href="map_all.html">mit <em>allen</em> Flugtracks</a>.</figcaption>
-</figure>
+<section class="map" style="margin-bottom: .5rem">
+<iframe src="map.html" style="width:100%; aspect-ratio: 16/9; border: 1px solid #ddd; display: block"></iframe>
+<a class="fullscreen" href="map.html" title="Karte im Vollbild"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg> Vollbild</a>
 </section>
+<p class="text-center desc">Die in dieser Saison erflogenen Sektoren, und die <a href="abzeichen-orte.html">Orte</a> für die Abzeichen. Auch <a href="map_all.html">mit <em>allen</em> Flugtracks</a>.</p>
 
 {% if pilots %}
 
