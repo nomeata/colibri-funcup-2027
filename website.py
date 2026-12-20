@@ -229,7 +229,6 @@ def main():
 
     common = {
         'season': config.SEASON,
-        'edition': config.EDITION,
         'now': now,
         'count_flight': len(season_flights),
         'count_history': len(flights) - len(season_flights),
